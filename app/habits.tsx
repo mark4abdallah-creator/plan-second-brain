@@ -50,7 +50,7 @@ function HabitCard({ item, colors, onChanged }: { item: PlanItem; colors: Return
         {summary.complete ? <Ionicons name="checkmark-circle" size={22} color={colors.accent} /> : null}
       </View>
       <View style={{ height: 7, borderRadius: 4, backgroundColor: colors.surfaceAlt, marginTop: 16, overflow: "hidden" }}>
-        <View style={{ height: 7, width: percent + "%", backgroundColor: colors.accent, borderRadius: 4 }} />
+        <View style={{ height: 7, width: (percent + "%") as `${number}%`, backgroundColor: colors.accent, borderRadius: 4 }} />
       </View>
       <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 7 }}>
         <Text style={{ color: colors.text, fontSize: 12, fontWeight: "600" }}>
