@@ -1,0 +1,41 @@
+name: Validate Plan
+
+on:
+  push:
+    branches:
+      - main
+      - feature/**
+  pull_request:
+
+jobs:
+  mobile-typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.1
+      - name: Install dependencies
+        run: npm install
+      - name: Expo dependency validation
+        run: npx expo install --check
+      - name: Expo Doctor
+        run: npx expo-doctor
+      - name: TypeScript validation
+        run: npx tsc --noEmit
+
+  edge-function-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check deployed organiser
+        run: deno check --config supabase/functions/deno.json supabase/functions/organise/index.ts supabase/functions/approve-action/index.ts
+      - name: Test organisation and completion rules
+        run: deno test --config supabase/functions/deno.json supabase/functions/_shared/engine_test.ts
