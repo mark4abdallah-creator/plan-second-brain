@@ -52,6 +52,15 @@ export default function LifeScreen() {
       <Text style={{ color: colors.text, fontSize: 30, fontWeight: "700", letterSpacing: -0.8 }}>My Life</Text>
       <Text style={{ color: colors.muted, marginTop: 6, marginBottom: 22 }}>Everything you want to keep organised.</Text>
 
+      <Pressable onPress={() => router.push("/habits")} style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 15, marginBottom: 18, borderRadius: 16, backgroundColor: colors.accentSoft }}>
+        <Ionicons name="repeat-outline" size={21} color={colors.accent} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.text, fontWeight: "700" }}>Habit tracker</Text>
+          <Text style={{ color: colors.muted, fontSize: 11, marginTop: 3 }}>Daily routines and weekly targets</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+      </Pressable>
+
       {loading ? <ActivityIndicator color={colors.accent} /> : error ? (
         <Text style={{ color: colors.danger }}>{error}</Text>
       ) : visible.length ? (
