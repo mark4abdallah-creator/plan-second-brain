@@ -584,7 +584,7 @@ serve(async (req) => {
           confirm:
             a.confirm ||
             planning ||
-            (a.type !== "create" && !directCorrection) ||
+            (a.type !== "create" && !directCorrection && !(a.type === "check" && a.category === "habit")) ||
             (a.category === "habit" && a.type === "create" && !data.habit) ||
             ["finance", "health"].includes(a.category),
           source: v.source,
