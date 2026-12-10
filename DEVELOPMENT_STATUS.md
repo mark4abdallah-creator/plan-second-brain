@@ -1,5 +1,30 @@
 # Development Status
 
+## Current milestone — Deadlines, Today overview and structured habits
+
+### Implemented in code; pending automated and Android verification
+- [x] Extended the existing JSONB item schema with date-only deadlines, deadline type, linked calendar item IDs, shopping priority and optional list budget metadata.
+- [x] AI organiser schema and instructions now capture shopping deadline dates and structured daily/weekly habit definitions.
+- [x] Shopping deadline writes create a linked all-day Calendar event; subsequent deadline changes update that record instead of intentionally creating another.
+- [x] AI shopping completion reconciles the linked Calendar record; manual shopping completion/restoration synchronises its linked Calendar status.
+- [x] Calendar entries visually label all-day deadlines separately from appointments.
+- [x] Added shared daily/weekly habit progress calculations and logging, including measured daily totals and weekly session counts.
+- [x] Added a dedicated Habits screen under My Life, with daily and weekly sections and progress controls.
+- [x] AI check actions can log existing habits without completing the habit definition; same-day duplicate check-ins are deduplicated.
+- [x] Redesigned Today to show due tasks, seven-day events, shopping list progress, shopping and other deadlines, and daily/weekly habit progress.
+- [x] Added automated Deno tests for weekly habit occurrence deduplication and measurable daily habit updates.
+
+### Not yet implemented or verified
+- [ ] Verify natural-language shopping deadline interpretation and linked Calendar creation/update/completion on Android.
+- [ ] Verify all new Deno tests and mobile TypeScript validation on the latest commit.
+- [ ] Add notification permission handling, advance reminder scheduling and user reminder preferences.
+- [ ] Add configurable week-start preferences, paused/custom weekday schedules, streaks and monthly habit history/statistics.
+- [ ] Add shopping budget editing and currency-aware spend totals.
+- [ ] Add recurring task occurrence generation and weekly overview.
+- [ ] Add a verified-record AI-generated personal briefing; Today currently labels its factual data summary as non-AI.
+- [ ] Test persistence, account isolation, conflict handling and notification-disabled behaviour on Android.
+
+
 ## Current milestone — AI organisation and manageable saved items
 
 ### Implemented
