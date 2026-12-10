@@ -20,6 +20,7 @@ const categoryMap: Record<string, string[]> = {
   entertainment: ["entertainment"],
   health: ["health"],
   home: ["home", "inventory"],
+  document: ["document"],
 };
 
 const titles: Record<string, string> = {
@@ -36,6 +37,7 @@ const titles: Record<string, string> = {
   entertainment: "Books & recommendations",
   health: "Health & fitness",
   home: "Home responsibilities",
+  document: "Documents & passwords",
 };
 
 export default function CategoryScreen() {
@@ -91,6 +93,11 @@ export default function CategoryScreen() {
           <Text style={{ color: colors.muted, lineHeight: 21 }}>
             Nothing saved here yet. Tell Plan what you want to remember in AI Chat.
           </Text>
+          {key === "document" && (
+            <Text style={{ color: colors.muted, lineHeight: 19, marginTop: 10, fontSize: 12 }}>
+              Store document references and notes here. Keep passwords, recovery phrases and authentication codes in your device password manager; Plan does not store them.
+            </Text>
+          )}
         </Surface>
       )}
     </Screen>
