@@ -21,7 +21,7 @@
 - [x] Organise and approve-action Edge Functions deployed with the updated item schema and restore action.
 
 ### Not yet verified
-- [ ] Run mobile TypeScript validation successfully on the latest commit.
+- [x] Run mobile TypeScript validation successfully on the latest application commit (GitHub Actions).
 - [x] Run Deno validation successfully on the latest Edge Function sources.
 - [ ] Test the mixed shopping example on Android and verify all items are saved into the intended lists.
 - [ ] Verify list reuse and duplicate prevention across separate chat turns.
