@@ -53,3 +53,18 @@ export async function organiseMessage(text: string): Promise<OrganiseResult> {
   }
   return { ...(data as OrganiseResult), source };
 }
+
+export async function approveOrganiseAction(
+  source: string,
+  actionId: string,
+): Promise<OrganiseResult> {
+  if (!supabase) throw new Error("Plan is not connected to its Supabase project.");
+  const { data, error } = await supabase.functions.invoke("approve-action", {
+    body: { source, actionId, consent: true },
+  });
+  if (error) throw new Error(error.message || "Plan could not save this approved change.");
+  if (!data || typeof data !== "object" || typeof data.text !== "string") {
+    throw new Error("Plan received an invalid approval response.");
+  }
+  return { ...(data as OrganiseResult), source };
+}
