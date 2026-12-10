@@ -36,6 +36,7 @@
 
 ## 5. Reliability and Android
 - [ ] Pass latest mobile TypeScript and Deno CI checks.
-- [ ] Automated tests for mixed messages, list reuse, duplicates, completion, restoration and persistence.
+- [x] Deno unit tests for shopping destinations, completion history, restoration and habit check-ins.
+- [ ] End-to-end tests for mixed messages, list reuse, duplicates and persistence.
 - [ ] Android device QA, including offline and retry behaviour.
 - [ ] Conversation sync, notifications and device calendar integration.
