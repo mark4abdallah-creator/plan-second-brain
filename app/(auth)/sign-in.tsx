@@ -56,8 +56,8 @@ export default function SignInScreen() {
   };
 
   return (
-    <Screen contentStyle={{ flex: 1, justifyContent: "center" }}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <Screen scrollable={false} contentStyle={{ flex: 1, justifyContent: "center" }}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}>
           <Text style={{ color: colors.accent, fontSize: 13, fontWeight: "700", letterSpacing: 2 }}>PLAN</Text>
           <Text style={{ color: colors.text, fontSize: 36, lineHeight: 42, fontWeight: "700", letterSpacing: -1.2, marginTop: 14 }}>
