@@ -70,8 +70,11 @@ export default function CalendarScreen() {
         <Surface>
           {monthEvents.map((event) => (
             <View key={event.id} style={{ paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-              <Text style={{ color: colors.text, fontWeight: "600" }}>{event.title}</Text>
-              <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>{new Date(event.data.starts as string).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 7 }}>
+                <Text style={{ color: colors.text, fontWeight: "600", flex: 1 }}>{event.title}</Text>
+                {!!event.data.deadline && <Text style={{ color: colors.accent, fontSize: 10, fontWeight: "700" }}>{event.data.deadlineType === "shopping" ? "SHOPPING DEADLINE" : "DEADLINE"}</Text>}
+              </View>
+              <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>{event.data.allDay ? "All day · " : ""}{new Date(event.data.starts as string).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}{event.data.allDay ? "" : " · " + new Date(event.data.starts as string).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</Text>
             </View>
           ))}
         </Surface>
