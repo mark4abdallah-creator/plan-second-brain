@@ -17,9 +17,9 @@ function ItemLine({ item, colors, onComplete, busy }: { item: PlanItem; colors: 
       : item.category;
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-      {item.category === "task" || item.category === "reminder" ? (
-        <Pressable onPress={() => onComplete(item)} disabled={busy} accessibilityRole="checkbox" accessibilityLabel={"Complete " + item.title} style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, borderColor: colors.border, alignItems: "center", justifyContent: "center" }}>
-          {busy ? <ActivityIndicator size="small" color={colors.accent} /> : <Ionicons name="ellipse-outline" size={15} color={colors.muted} />}
+      {item.category === "task" || item.category === "reminder" || item.category === "habit" ? (
+        <Pressable onPress={() => onComplete(item)} disabled={busy || (item.category === "habit" && Array.isArray(item.data.completions) && item.data.completions.some((value) => typeof value === "string" && value.slice(0, 10) === new Date().toISOString().slice(0, 10)))} accessibilityRole="checkbox" accessibilityLabel={"Complete " + item.title} style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, borderColor: colors.border, alignItems: "center", justifyContent: "center" }}>
+          {busy ? <ActivityIndicator size="small" color={colors.accent} /> : item.category === "habit" && Array.isArray(item.data.completions) && item.data.completions.some((value) => typeof value === "string" && value.slice(0, 10) === new Date().toISOString().slice(0, 10)) ? <Ionicons name="checkmark-circle" size={21} color={colors.accent} /> : <Ionicons name="ellipse-outline" size={15} color={colors.muted} />}
         </Pressable>
       ) : null}
       <View style={{ flex: 1 }}>
@@ -52,15 +52,17 @@ export default function TodayScreen() {
   );
 
   const todayKey = new Date().toDateString();
-  const tasks = items.filter((item) => ["task", "reminder"].includes(item.category) && item.data.starts && new Date(item.data.starts).toDateString() === todayKey).slice(0, 5);
+  const tasks = items.filter((item) => ["task", "reminder"].includes(item.category) && item.data.starts && new Date(item.data.starts).getTime() <= new Date().setHours(23, 59, 59, 999)).slice(0, 5);
   const events = items.filter((item) => ["event", "date"].includes(item.category) && item.data.starts && new Date(item.data.starts).toDateString() === todayKey).slice(0, 5);
   const habits = items.filter((item) => item.category === "habit").slice(0, 5);
   const complete = async (item: PlanItem) => {
     if (busy) return;
     setBusy(item.id);
     try {
-      await setPlanItemStatus(item.id, "done");
-      setItems((current) => current.filter((entry) => entry.id !== item.id));
+      const updated = await setPlanItemStatus(item.id, "done");
+      setItems((current) => item.category === "habit"
+        ? current.map((entry) => entry.id === item.id ? updated : entry)
+        : current.filter((entry) => entry.id !== item.id));
     } catch (e) {
       Alert.alert("Could not complete task", e instanceof Error ? e.message : "Try again.");
     } finally { setBusy(null); }
