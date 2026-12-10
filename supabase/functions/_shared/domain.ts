@@ -115,6 +115,9 @@ export const dataSchema = z
       .max(100)
       .optional(),
     logs: z.array(z.string().max(80)).max(5000).optional(),
+    completedAt: date.optional(),
+    completionHistory: z.array(date).max(5000).optional(),
+    completions: z.array(date).max(5000).optional(),
     money: z
       .object({
         minor: z.number().int().min(0).max(1000000000000),
@@ -541,9 +544,26 @@ export function execute(
           source: a.source,
         };
     if (a.type === "complete") {
-      rec.status = "done";
-      if (old?.category === "shopping")
-        rec.data = { ...rec.data, logs: [...(old.data.logs || []), now] };
+      if (old?.category === "habit") {
+        const occurrences = old.data.completions || [];
+        const day = now.slice(0, 10);
+        rec.status = "active";
+        rec.data = {
+          ...rec.data,
+          completedAt: now,
+          completions: occurrences.some((value) => value.slice(0, 10) === day)
+            ? occurrences
+            : [...occurrences, now].slice(-5000),
+        };
+      } else {
+        rec.status = "done";
+        rec.data = {
+          ...rec.data,
+          completedAt: now,
+          completionHistory: [...(old?.data.completionHistory || []), now].slice(-5000),
+          ...(old?.category === "shopping" ? { logs: [...(old.data.logs || []), now] } : {}),
+        };
+      }
     }
     if (a.type === "archive") rec.status = "archived";
     if (
