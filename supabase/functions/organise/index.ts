@@ -142,7 +142,7 @@ serve(async (req) => {
     const item = row.payload;
     const list = String(item.data?.list || item.category);
     const key = item.category + "::" + list.toLocaleLowerCase();
-    const entry = listIndex.get(key) || { category: item.category, list, groups: new Set<string>(), examples: [], active: 0 };
+    const entry: { category: string; list: string; groups: Set<string>; examples: string[]; active: number } = listIndex.get(key) || { category: item.category, list, groups: new Set<string>(), examples: [], active: 0 };
     if (item.data?.group) entry.groups.add(String(item.data.group));
     if (item.status === "active") entry.active += 1;
     if (entry.examples.length < 3) entry.examples.push(String(item.title).slice(0, 80));
