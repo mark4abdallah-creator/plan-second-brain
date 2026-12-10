@@ -93,7 +93,7 @@ export const dataSchema = z
       .enum(["Personal", "Work", "Health", "Travel", "Home"])
       .optional(),
     deadline: z.boolean().optional(),
-    deadlineDate: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).optional(),
+    deadlineDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     deadlineType: z.enum(["shopping", "task", "project", "document", "travel", "other"]).optional(),
     calendarItemId: uuid.optional(),
     linkedItemId: uuid.optional(),
@@ -131,13 +131,13 @@ export const dataSchema = z
       measurement: z.enum(["completion", "minutes", "hours", "quantity", "distance", "pages", "litres", "sessions"]),
       unit: z.string().max(24).optional(),
       weekdays: z.array(z.number().int().min(1).max(7)).max(7).optional(),
-      startDate: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
-      endDate: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).optional(),
+      startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       paused: z.boolean().default(false),
       strictLimit: z.boolean().default(false),
       startOfWeek: z.number().int().min(1).max(7).default(1),
     }).strict().optional(),
-    habitLogs: z.array(z.object({ at: date, period: z.string().regex(/^\\d{4}-W\\d{2}$/), value: z.number().finite().nonnegative(), unit: z.string().max(24).optional() }).strict()).max(5000).optional(),
+    habitLogs: z.array(z.object({ at: date, period: z.string().regex(/^\d{4}-W\d{2}$/), value: z.number().finite().nonnegative(), unit: z.string().max(24).optional() }).strict()).max(5000).optional(),
     reminderDays: z.array(z.number().int().min(0).max(30)).max(5).optional(),
     money: z
       .object({
