@@ -33,3 +33,5 @@ jobs:
           deno-version: v2.x
       - name: Check deployed organiser
         run: deno check --config supabase/functions/deno.json supabase/functions/organise/index.ts supabase/functions/approve-action/index.ts
+      - name: Test organisation and completion rules
+        run: deno test --config supabase/functions/deno.json supabase/functions/_shared/engine_test.ts
