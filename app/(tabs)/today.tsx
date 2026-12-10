@@ -5,7 +5,7 @@ import { Screen } from "@/src/components/Screen";
 import { SectionTitle } from "@/src/components/SectionTitle";
 import { Surface } from "@/src/components/Surface";
 import { usePlanTheme } from "@/src/theme/ThemeProvider";
-import { listPlanItems, PlanItem, setPlanItemStatus } from "@/src/lib/items";
+import { listPlanItems, localDayKey, PlanItem, setPlanItemStatus } from "@/src/lib/items";
 import { Alert, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -18,7 +18,7 @@ function ItemLine({ item, colors, onComplete, busy }: { item: PlanItem; colors: 
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: colors.border }}>
       {item.category === "task" || item.category === "reminder" || item.category === "habit" ? (
-        <Pressable onPress={() => onComplete(item)} disabled={busy || (item.category === "habit" && Array.isArray(item.data.completions) && item.data.completions.some((value) => typeof value === "string" && value.slice(0, 10) === new Date().toISOString().slice(0, 10)))} accessibilityRole="checkbox" accessibilityLabel={"Complete " + item.title} style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, borderColor: colors.border, alignItems: "center", justifyContent: "center" }}>
+        <Pressable onPress={() => onComplete(item)} disabled={busy || (item.category === "habit" && Array.isArray(item.data.completions) && item.data.completions.some((value) => typeof value === "string" && value.slice(0, 10) === localDayKey(new Date(), typeof item.data.zone === "string" ? item.data.zone : undefined)))} accessibilityRole="checkbox" accessibilityLabel={"Complete " + item.title} style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, borderColor: colors.border, alignItems: "center", justifyContent: "center" }}>
           {busy ? <ActivityIndicator size="small" color={colors.accent} /> : item.category === "habit" && Array.isArray(item.data.completions) && item.data.completions.some((value) => typeof value === "string" && value.slice(0, 10) === new Date().toISOString().slice(0, 10)) ? <Ionicons name="checkmark-circle" size={21} color={colors.accent} /> : <Ionicons name="ellipse-outline" size={15} color={colors.muted} />}
         </Pressable>
       ) : null}
