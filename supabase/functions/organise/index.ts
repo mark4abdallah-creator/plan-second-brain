@@ -176,6 +176,8 @@ serve(async (req) => {
     habit: r.payload.data.habit,
     allDay: r.payload.data.allDay,
     deadline: r.payload.data.deadline,
+    deadlineDate: r.payload.data.deadlineDate,
+    purchasePriority: r.payload.data.purchasePriority,
     detail: (r.payload.data.location || r.payload.data.body || "").slice(
       0,
       500,
