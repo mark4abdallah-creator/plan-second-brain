@@ -534,6 +534,7 @@ serve(async (req) => {
           data.zone = v.zone;
         }
         if (a.category === "shopping" && a.purchasePriority) data.purchasePriority = a.purchasePriority;
+        if (a.category === "habit") data.zone = v.zone;
         if (a.category === "habit" && a.habitFrequency && typeof a.habitTarget === "number" && a.habitMeasurement) {
           const captured = Temporal.Instant.from(v.capturedAt || new Date().toISOString()).toZonedDateTimeISO(v.zone).toPlainDate().toString();
           data.habit = { frequency: a.habitFrequency, target: a.habitTarget, measurement: a.habitMeasurement, ...(a.habitUnit ? { unit: a.habitUnit } : {}), ...(Array.isArray(a.habitWeekdays) && a.habitWeekdays.length ? { weekdays: a.habitWeekdays } : {}), startDate: captured, paused: false, strictLimit: false, startOfWeek: 1 };
