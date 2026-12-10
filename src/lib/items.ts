@@ -12,6 +12,15 @@ export type PlanItem = {
     starts?: string;
     ends?: string;
     deadline?: boolean;
+    deadlineDate?: string;
+    deadlineType?: string;
+    calendarItemId?: string;
+    linkedItemId?: string;
+    purchasePriority?: "essential" | "normal" | "wishlist";
+    budgetMinor?: number;
+    budgetCurrency?: string;
+    habit?: { frequency: "daily" | "weekly" | "custom"; target: number; measurement: "completion" | "minutes" | "hours" | "quantity" | "distance" | "pages" | "litres" | "sessions"; unit?: string; weekdays?: number[]; startDate: string; endDate?: string; paused?: boolean; strictLimit?: boolean; startOfWeek?: number };
+    habitLogs?: { at: string; period: string; value: number; unit?: string }[];
     repeat?: string;
     location?: string;
     list?: string;
@@ -116,6 +125,34 @@ export async function setPlanItemStatus(
   } else if (nextStatus === "active" && item.category !== "habit") {
     delete updated.data.completedAt;
   }
+  const { data: saved, error: saveError } = await supabase.rpc("write_item", {
+    p_item: updated,
+    p_expected: Number(current.revision),
+  });
+  if (saveError) throw saveError;
+  if (saved === null || saved === undefined) throw new Error("The item could not be updated.");
+  return updated;
+}
+
+
+export async function updatePlanItemData(
+  id: string,
+  patch: Record<string, unknown>,
+): Promise<PlanItem> {
+  if (!supabase) throw new Error("Plan is not connected to Supabase.");
+  const { data: row, error: readError } = await supabase
+    .from("personal_items")
+    .select("payload,revision")
+    .eq("id", id)
+    .maybeSingle();
+  if (readError) throw readError;
+  if (!row) throw new Error("This item is no longer available.");
+  const current = row as ItemRow;
+  const updated: PlanItem = {
+    ...current.payload,
+    updated: new Date().toISOString(),
+    data: { ...current.payload.data, ...patch },
+  };
   const { data: saved, error: saveError } = await supabase.rpc("write_item", {
     p_item: updated,
     p_expected: Number(current.revision),
