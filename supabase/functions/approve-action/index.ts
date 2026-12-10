@@ -120,7 +120,7 @@ serve(async (req) => {
         title: "Purchase deadline: " + shopping.title,
         status: "active" as const,
         updated: now,
-        data: { ...calendar.data, starts, ends, allDay: true, deadline: true, deadlineType: "shopping" as const, linkedItemId: shopping.id, zone },
+        data: { ...calendar.data, starts, ends, allDay: true, deadline: true, deadlineType: "shopping" as const, linkedItemId: shopping.id, zone, completedAt: undefined },
       };
       Object.assign(calendar, after);
       shopping.data.calendarItemId = calendar.id;
