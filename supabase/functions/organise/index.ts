@@ -531,6 +531,7 @@ serve(async (req) => {
         if (a.category === "shopping" && typeof a.deadlineDate === "string" && a.deadlineDate) {
           data.deadlineDate = a.deadlineDate;
           data.deadlineType = "shopping";
+          data.zone = v.zone;
         }
         if (a.category === "shopping" && a.purchasePriority) data.purchasePriority = a.purchasePriority;
         if (a.category === "habit" && a.habitFrequency && typeof a.habitTarget === "number" && a.habitMeasurement) {
