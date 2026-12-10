@@ -583,6 +583,7 @@ serve(async (req) => {
             a.confirm ||
             planning ||
             (a.type !== "create" && !directCorrection) ||
+            (a.category === "habit" && a.type === "create" && !data.habit) ||
             ["finance", "health"].includes(a.category),
           source: v.source,
         });
