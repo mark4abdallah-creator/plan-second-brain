@@ -1,10 +1,12 @@
 import { z } from "zod";
+import { Temporal } from "@js-temporal/polyfill";
 import {
   actionSchema,
   blank,
   execute,
   recordSchema,
   uuid,
+  wall,
 } from "../_shared/domain.ts";
 import { bounded, context, json, serve } from "../_shared/http.ts";
 
@@ -72,6 +74,70 @@ serve(async (req) => {
       { error: "This proposal may be out of date. Refresh your items and review it again." },
       409,
     );
+  }
+
+  // Keep approved shopping deadline changes in sync with their linked all-day calendar item.
+  const now = new Date().toISOString();
+  for (const change of [...changes.changes]) {
+    const shopping = book.items.find((item) => item.id === change.id);
+    if (!shopping || shopping.category !== "shopping") continue;
+    const calendar = book.items.find((item) =>
+      item.category === "event" &&
+      (item.id === shopping.data.calendarItemId || item.data.linkedItemId === shopping.id)
+    );
+    const beforeCalendar = calendar ? structuredClone(calendar) : null;
+    if (shopping.status !== "active") {
+      if (calendar && calendar.status !== shopping.status) {
+        const status = shopping.status === "done" ? "done" as const : "archived" as const;
+        const after = {
+          ...calendar,
+          status,
+          updated: now,
+          data: shopping.status === "done"
+            ? { ...calendar.data, completedAt: now, completionHistory: [...(calendar.data.completionHistory || []), now].slice(-5000) }
+            : { ...calendar.data },
+        };
+        Object.assign(calendar, after);
+        changes.changes.push({ id: calendar.id, before: beforeCalendar, after });
+      }
+      continue;
+    }
+    if (typeof shopping.data.deadlineDate !== "string") {
+      if (calendar && calendar.status === "active") {
+        const after = { ...calendar, status: "archived" as const, updated: now };
+        Object.assign(calendar, after);
+        changes.changes.push({ id: calendar.id, before: beforeCalendar, after });
+      }
+      continue;
+    }
+    const due = Temporal.PlainDate.from(shopping.data.deadlineDate);
+    const starts = wall(due.toString(), "00:00", "UTC");
+    const ends = wall(due.add({ days: 1 }).toString(), "00:00", "UTC");
+    if (calendar) {
+      const after = {
+        ...calendar,
+        title: "Purchase deadline: " + shopping.title,
+        status: "active" as const,
+        updated: now,
+        data: { ...calendar.data, starts, ends, allDay: true, deadline: true, deadlineType: "shopping" as const, linkedItemId: shopping.id, zone: "UTC" },
+      };
+      Object.assign(calendar, after);
+      shopping.data.calendarItemId = calendar.id;
+      changes.changes.push({ id: calendar.id, before: beforeCalendar, after });
+    } else {
+      const id = crypto.randomUUID();
+      const after = recordSchema.parse({
+        id, category: "event", title: "Purchase deadline: " + shopping.title, status: "active",
+        favorite: false,
+        data: { starts, ends, allDay: true, deadline: true, deadlineType: "shopping", linkedItemId: shopping.id, zone: "UTC", calendarKind: "Personal" },
+        created: now, updated: now, source: shopping.source,
+      });
+      book.items.unshift(after);
+      changes.changes.push({ id, before: null, after });
+      shopping.data.calendarItemId = id;
+    }
+    shopping.updated = now;
+    change.after = shopping;
   }
 
   const originalRefs = Array.isArray(original.refs) ? original.refs : [];
