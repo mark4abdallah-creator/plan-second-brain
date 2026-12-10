@@ -643,16 +643,19 @@ serve(async (req) => {
         );
         const beforeCalendar = existingCalendar ? structuredClone(existingCalendar) : null;
         if (shopping.status !== "active") {
-          if (existingCalendar && existingCalendar.status !== "done") {
+          if (existingCalendar && existingCalendar.status !== shopping.status) {
+            const calendarStatus = shopping.status === "done" ? "done" as const : "archived" as const;
             const updatedCalendar = {
               ...existingCalendar,
-              status: "done" as const,
+              status: calendarStatus,
               updated: now,
-              data: {
-                ...existingCalendar.data,
-                completedAt: now,
-                completionHistory: [...(existingCalendar.data.completionHistory || []), now].slice(-5000),
-              },
+              data: shopping.status === "done"
+                ? {
+                    ...existingCalendar.data,
+                    completedAt: now,
+                    completionHistory: [...(existingCalendar.data.completionHistory || []), now].slice(-5000),
+                  }
+                : { ...existingCalendar.data },
             };
             Object.assign(existingCalendar, updatedCalendar);
             changes.changes.push({ id: existingCalendar.id, before: beforeCalendar, after: updatedCalendar });
