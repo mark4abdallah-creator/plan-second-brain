@@ -45,6 +45,7 @@ export default function LifeScreen() {
 
   const visible = groups.filter(([, , , keys]) => keys.some((key) => (counts[key]?.active || 0) > 0));
   const completedCount = Object.values(counts).reduce((sum, value) => sum + value.done, 0);
+  const archivedCount = Object.values(counts).reduce((sum, value) => sum + value.archived, 0);
 
   return (
     <Screen>
@@ -78,6 +79,16 @@ export default function LifeScreen() {
           <Ionicons name="time-outline" size={19} color={colors.muted} />
           <Text style={{ color: colors.text, flex: 1, fontWeight: "600" }}>Completed history</Text>
           <Text style={{ color: colors.muted, fontSize: 12 }}>{completedCount}</Text>
+          <Ionicons name="chevron-forward" size={17} color={colors.muted} />
+        </Pressable>
+      )}
+
+      {archivedCount > 0 && (
+        <Pressable onPress={() => router.push({ pathname: "/category/[category]", params: { category: "archived-history" } })}
+          style={{ flexDirection: "row", alignItems: "center", paddingVertical: 16, gap: 10 }}>
+          <Ionicons name="archive-outline" size={19} color={colors.muted} />
+          <Text style={{ color: colors.text, flex: 1, fontWeight: "600" }}>Archived items</Text>
+          <Text style={{ color: colors.muted, fontSize: 12 }}>{archivedCount}</Text>
           <Ionicons name="chevron-forward" size={17} color={colors.muted} />
         </Pressable>
       )}
