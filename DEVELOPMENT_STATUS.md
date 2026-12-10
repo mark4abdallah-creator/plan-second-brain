@@ -19,7 +19,8 @@
 - [ ] Configure the local `.env` file with this project's publishable key.
 - [ ] Install dependencies and run TypeScript validation.
 - [ ] Run on an Android device and verify sign-in, chat, saved records and theme persistence.
-- [ ] Add review/approval controls for AI proposals that require confirmation.
+- [x] Add authenticated proposal approval endpoint and mobile review/approval cards.
+- [ ] Verify proposal approvals end-to-end with a signed-in Android session.
 - [ ] Add cloud conversation sync and cross-device chat history.
 
 ## Backend alignment
