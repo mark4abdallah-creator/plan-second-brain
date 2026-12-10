@@ -8,8 +8,8 @@ import { usePlanTheme } from "@/src/theme/ThemeProvider";
 import { ItemStatus, listPlanItems, PlanItem, setPlanItemStatus } from "@/src/lib/items";
 
 const categoryMap: Record<string, string[]> = {
-  task: ["task", "reminder"], event: ["event", "date"], idea: ["idea", "project"],
-  habit: ["habit"], note: ["note", "journal", "document"], shopping: ["shopping", "wishlist"],
+  task: ["task", "reminder"], event: ["event", "date"], idea: ["idea"],
+  habit: ["habit"], note: ["note", "journal"], shopping: ["shopping", "wishlist"],
   goal: ["goal"], project: ["project"], finance: ["finance"], travel: ["travel"],
   entertainment: ["entertainment"], health: ["health"], home: ["home", "inventory"],
   document: ["document"],
