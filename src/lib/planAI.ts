@@ -12,6 +12,7 @@ export type OrganiseAction = {
 };
 
 export type OrganiseResult = {
+  source: string;
   mode: string;
   replyId: string;
   text: string;
@@ -29,9 +30,10 @@ function languageCode() {
 
 export async function organiseMessage(text: string): Promise<OrganiseResult> {
   if (!supabase) throw new Error("Plan is not connected to its Supabase project.");
+  const source = Crypto.randomUUID();
   const { data, error } = await supabase.functions.invoke("organise", {
     body: {
-      source: Crypto.randomUUID(),
+      source,
       text: text.trim(),
       language: languageCode(),
       zone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
@@ -49,5 +51,5 @@ export async function organiseMessage(text: string): Promise<OrganiseResult> {
   if (!data || typeof data !== "object" || typeof data.text !== "string") {
     throw new Error("Plan received an invalid response. Your message remains saved locally.");
   }
-  return data as OrganiseResult;
+  return { ...(data as OrganiseResult), source };
 }
