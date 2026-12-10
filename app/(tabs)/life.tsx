@@ -22,6 +22,7 @@ const groups = [
   ["book-outline", "Books & recommendations", "entertainment"],
   ["fitness-outline", "Health & fitness", "health"],
   ["home-outline", "Home responsibilities", "home"],
+  ["folder-outline", "Documents & passwords", "document"],
 ] as const;
 
 export default function LifeScreen() {
