@@ -587,6 +587,30 @@ export function execute(
         };
       }
     }
+    if (a.type === "check" && old?.category === "habit" && old.data.habit) {
+      const habit = old.data.habit;
+      const zone = old.data.zone || draft.prefs.zone || "UTC";
+      const day = localDay(now, zone);
+      const plain = Temporal.PlainDate.from(day);
+      const period = String(plain.yearOfWeek).padStart(4, "0") + "-W" + String(plain.weekOfYear).padStart(2, "0");
+      if (["completion", "sessions"].includes(habit.measurement)) {
+        const occurrences = [...(old.data.completions || [])];
+        const alreadyToday = occurrences.some((value) => localDay(value, zone) === day);
+        if (!alreadyToday) occurrences.push(now);
+        rec.status = "active";
+        rec.data = { ...rec.data, completions: occurrences.slice(-5000), completedAt: now };
+      } else {
+        const value = Number(a.data.quantity ?? a.data.progress);
+        if (!Number.isFinite(value) || value < 0) throw Error("A measurable habit update needs a valid amount.");
+        const logs = [...(old.data.habitLogs || [])];
+        const existing = logs.findIndex((entry) => localDay(entry.at, zone) === day);
+        const entry = { at: now, period, value, ...(habit.unit ? { unit: habit.unit } : {}) };
+        if (existing >= 0) logs[existing] = entry;
+        else logs.push(entry);
+        rec.status = "active";
+        rec.data = { ...rec.data, habitLogs: logs.slice(-5000) };
+      }
+    }
     if (a.type === "archive") rec.status = "archived";
     if (a.type === "restore") { rec.status = "active"; delete rec.data.completedAt; }
     if (
