@@ -1,5 +1,6 @@
 import { supabase } from "@/src/lib/supabase";
 
+export type ItemStatus = "active" | "done" | "archived";
 export type PlanItem = {
   id: string;
   category: string;
@@ -14,6 +15,10 @@ export type PlanItem = {
     repeat?: string;
     location?: string;
     list?: string;
+    group?: string;
+    completedAt?: string;
+    completionHistory?: string[];
+    completions?: string[];
     [key: string]: unknown;
   };
   created: string;
@@ -21,16 +26,91 @@ export type PlanItem = {
   source: string | null;
 };
 
-export async function listPlanItems(category?: string): Promise<PlanItem[]> {
+type ItemRow = { payload: PlanItem; revision: number };
+
+export async function listPlanItems(
+  category?: string,
+  statuses: ItemStatus[] = ["active"],
+): Promise<PlanItem[]> {
   if (!supabase) throw new Error("Plan is not connected to Supabase.");
   let query = supabase
     .from("personal_items")
     .select("payload")
-    .eq("status", "active")
+    .in("status", statuses)
     .order("updated_at", { ascending: false })
-    .limit(200);
+    .limit(1000);
   if (category) query = query.eq("category", category);
   const { data, error } = await query;
   if (error) throw error;
   return (data || []).map((row) => row.payload as PlanItem);
+}
+
+export async function getCategoryCounts(): Promise<Record<string, { active: number; done: number; archived: number }>> {
+  if (!supabase) throw new Error("Plan is not connected to Supabase.");
+  const { data, error } = await supabase
+    .from("personal_items")
+    .select("category,status")
+    .in("status", ["active", "done", "archived"])
+    .limit(5000);
+  if (error) throw error;
+  const counts: Record<string, { active: number; done: number; archived: number }> = {};
+  for (const row of data || []) {
+    const category = String(row.category);
+    counts[category] ||= { active: 0, done: 0, archived: 0 };
+    if (row.status === "active" || row.status === "done" || row.status === "archived") {
+      counts[category][row.status] += 1;
+    }
+  }
+  return counts;
+}
+
+export async function setPlanItemStatus(
+  id: string,
+  nextStatus: "done" | "active" | "archived",
+): Promise<PlanItem> {
+  if (!supabase) throw new Error("Plan is not connected to Supabase.");
+  const { data: row, error: readError } = await supabase
+    .from("personal_items")
+    .select("payload,revision")
+    .eq("id", id)
+    .maybeSingle();
+  if (readError) throw readError;
+  if (!row) throw new Error("This item is no longer available.");
+  const current = row as ItemRow;
+  const now = new Date().toISOString();
+  const item = current.payload;
+  const history = Array.isArray(item.data.completionHistory)
+    ? item.data.completionHistory.filter((v): v is string => typeof v === "string")
+    : [];
+  let updated: PlanItem = {
+    ...item,
+    status: nextStatus,
+    updated: now,
+    data: { ...item.data },
+  };
+  if (nextStatus === "done") {
+    if (item.category === "habit") {
+      const occurrences = Array.isArray(item.data.completions)
+        ? item.data.completions.filter((v): v is string => typeof v === "string")
+        : [];
+      const day = now.slice(0, 10);
+      if (!occurrences.some((value) => value.slice(0, 10) === day)) {
+        updated.data.completions = [...occurrences, now].slice(-5000);
+        updated.data.completedAt = now;
+      }
+      updated.status = "active";
+    } else {
+      updated.data.completedAt = now;
+      updated.data.completionHistory = [...history, now].slice(-5000);
+    }
+  } else if (nextStatus === "active" && item.category !== "habit") {
+    delete updated.data.completedAt;
+  }
+  const { data: saved, error: saveError } = await supabase.rpc("write_item", {
+    p_item: updated,
+    p_expected: Number(current.revision),
+  });
+  if (saveError) throw saveError;
+  if (saved === null || saved === undefined) throw new Error("The item could not be updated.");
+  return updated;
 }
