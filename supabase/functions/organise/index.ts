@@ -688,7 +688,7 @@ serve(async (req) => {
               ends,
               allDay: true,
               deadline: true,
-              deadlineType: "shopping",
+              deadlineType: "shopping" as const,
               linkedItemId: shopping.id,
               zone: v.zone,
               completedAt: undefined,
