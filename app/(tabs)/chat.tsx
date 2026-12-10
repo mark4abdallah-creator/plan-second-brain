@@ -33,6 +33,10 @@ export default function ChatScreen() {
   useEffect(() => {
     if (!ownerId) return;
     let active = true;
+    setReady(false);
+    setConsentReady(false);
+    setItems([]);
+    setAiConsent(false);
     Promise.all([
       listLocalMessages(ownerId),
       consentKey ? AsyncStorage.getItem(consentKey) : Promise.resolve(null),
@@ -98,7 +102,7 @@ export default function ChatScreen() {
   };
 
   return (
-    <Screen contentStyle={{ flex: 1 }}>
+    <Screen scrollable={false} contentStyle={{ flex: 1 }}>
       <Text style={{ color: colors.text, fontSize: 30, fontWeight: "700", letterSpacing: -0.8 }}>AI Chat</Text>
       <Text style={{ color: colors.muted, marginTop: 6, lineHeight: 21 }}>
         Capture anything. Plan will work out where it belongs.
