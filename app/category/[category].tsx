@@ -111,7 +111,7 @@ export default function CategoryScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colors.text, fontWeight: "600", textDecorationLine: item.status === "done" ? "line-through" : "none" }}>{item.title}</Text>
                   <Text style={{ color: colors.muted, fontSize: 11, marginTop: 5 }}>
-                    {item.category}{item.data.list ? " · " + item.data.list : ""}{item.data.group ? " · " + item.data.group : ""}
+                    {item.category}{item.data.list ? " · " + item.data.list : ""}{item.data.group ? " · " + item.data.group : ""}{item.data.deadlineDate ? " · Due " + new Date(item.data.deadlineDate + "T12:00:00").toLocaleDateString() : ""}{item.data.purchasePriority ? " · " + item.data.purchasePriority : ""}
                   </Text>
                 </View>
                 {item.status !== "active" && (
