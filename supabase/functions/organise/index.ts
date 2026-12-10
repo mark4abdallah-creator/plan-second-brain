@@ -155,10 +155,21 @@ serve(async (req) => {
     examples: entry.examples,
     activeCount: entry.active,
   }));
-  const memory = rows.map((r) => ({
+  const memoryRows = Array.from(
+    new Map(
+      [
+        ...(matches.data || []),
+        ...(contextRows.data || []),
+        ...semanticRows,
+      ].map((r) => [r.id, r]),
+    ).values(),
+  ).filter((r) => !secret(JSON.stringify(r.payload)));
+  const memory = memoryRows.map((r) => ({
     id: r.id,
     title: r.payload.title,
     category: r.payload.category,
+    status: r.payload.status,
+    completedAt: r.payload.data.completedAt,
     starts: r.payload.data.starts,
     list: r.payload.data.list,
     group: r.payload.data.group,
