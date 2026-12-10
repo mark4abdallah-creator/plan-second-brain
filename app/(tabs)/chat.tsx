@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   ScrollView,
   Text,
@@ -11,11 +12,37 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/src/components/Screen";
 import { useAuth } from "@/src/auth/AuthProvider";
-import { listLocalMessages, saveLocalMessage, LocalMessage } from "@/src/lib/localStore";
-import { organiseMessage } from "@/src/lib/planAI";
+import {
+  listLocalMessages,
+  saveLocalMessage,
+  updateLocalMessageMetadata,
+  LocalMessage,
+} from "@/src/lib/localStore";
+import {
+  approveOrganiseAction,
+  organiseMessage,
+  OrganiseAction,
+} from "@/src/lib/planAI";
 import { usePlanTheme } from "@/src/theme/ThemeProvider";
 
 const CONSENT_KEY_PREFIX = "plan.aiConsent.v1.";
+
+type ProposalMetadata = {
+  source: string;
+  proposals: OrganiseAction[];
+};
+
+function readProposalMetadata(value: string | null): ProposalMetadata | null {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(value) as ProposalMetadata;
+    return parsed && typeof parsed.source === "string" && Array.isArray(parsed.proposals)
+      ? parsed
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function ChatScreen() {
   const { colors } = usePlanTheme();
@@ -24,6 +51,7 @@ export default function ChatScreen() {
   const [items, setItems] = useState<LocalMessage[]>([]);
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [approving, setApproving] = useState<string | null>(null);
   const [aiConsent, setAiConsent] = useState(false);
   const [consentReady, setConsentReady] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
@@ -77,13 +105,19 @@ export default function ChatScreen() {
       try {
         const result = await organiseMessage(value);
         let replyText = result.text;
-        if (result.proposals?.length) {
-          const proposed = result.proposals
-            .map((proposal) => "• " + proposal.title)
-            .join("\n");
-          replyText = "I prepared changes for your review:\n" + proposed + "\n\nNothing has been changed yet.";
+        const metadata: ProposalMetadata = {
+          source: result.source,
+          proposals: result.proposals || [],
+        };
+        if (metadata.proposals.length) {
+          replyText = "I prepared changes for your review. Nothing has been changed yet.";
         }
-        const assistantMessage = await saveLocalMessage(replyText, "assistant", ownerId);
+        const assistantMessage = await saveLocalMessage(
+          replyText,
+          "assistant",
+          ownerId,
+          metadata.proposals.length ? metadata : null,
+        );
         setItems((previous) => [...previous, assistantMessage]);
       } catch (error) {
         const reason = error instanceof Error ? error.message : "Please try again.";
@@ -96,8 +130,42 @@ export default function ChatScreen() {
       }
     } catch {
       setMessage(value);
+      Alert.alert("Not saved", "Plan could not save this message on your device. Try again.");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const approve = async (messageId: number, metadata: ProposalMetadata, action: OrganiseAction) => {
+    if (approving || !ownerId) return;
+    setApproving(action.id);
+    try {
+      const result = await approveOrganiseAction(metadata.source, action.id);
+      const nextMetadata: ProposalMetadata = {
+        source: metadata.source,
+        proposals: result.proposals || [],
+      };
+      await updateLocalMessageMetadata(messageId, nextMetadata.proposals.length ? nextMetadata : null);
+      setItems((previous) =>
+        previous.map((item) =>
+          item.id === messageId
+            ? { ...item, metadata: nextMetadata.proposals.length ? JSON.stringify(nextMetadata) : null }
+            : item,
+        ),
+      );
+      const confirmation = await saveLocalMessage(
+        result.text === "Already saved" ? "This change was already saved." : "Saved: " + action.title,
+        "assistant",
+        ownerId,
+      );
+      setItems((previous) => [...previous, confirmation]);
+    } catch (error) {
+      Alert.alert(
+        "Could not approve change",
+        error instanceof Error ? error.message : "Refresh the item and review the proposal again.",
+      );
+    } finally {
+      setApproving(null);
     }
   };
 
@@ -139,12 +207,13 @@ export default function ChatScreen() {
         ) : (
           items.map((item) => {
             const isUser = item.role === "user";
+            const proposalData = readProposalMetadata(item.metadata);
             return (
               <View
                 key={item.id}
                 style={{
                   alignSelf: isUser ? "flex-end" : "flex-start",
-                  maxWidth: "90%",
+                  maxWidth: "94%",
                   padding: 14,
                   borderRadius: 17,
                   borderBottomRightRadius: isUser ? 5 : 17,
@@ -155,6 +224,23 @@ export default function ChatScreen() {
                 }}
               >
                 <Text style={{ color: colors.text, lineHeight: 21 }}>{item.content}</Text>
+                {proposalData?.proposals.map((proposal) => (
+                  <View key={proposal.id} style={{ marginTop: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceAlt }}>
+                    <Text style={{ color: colors.text, fontWeight: "700" }}>{proposal.title}</Text>
+                    <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>
+                      {proposal.type} · {proposal.category} · {Math.round(proposal.confidence * 100)}% confidence
+                    </Text>
+                    <Pressable
+                      onPress={() => approve(item.id, proposalData, proposal)}
+                      disabled={approving !== null}
+                      style={{ backgroundColor: colors.accent, borderRadius: 10, paddingVertical: 10, alignItems: "center", marginTop: 10, opacity: approving && approving !== proposal.id ? 0.5 : 1 }}
+                    >
+                      {approving === proposal.id ? <ActivityIndicator color="#FFFFFF" /> : (
+                        <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>Approve and save</Text>
+                      )}
+                    </Pressable>
+                  </View>
+                ))}
                 <Text style={{ color: colors.muted, fontSize: 10, marginTop: 8 }}>
                   {isUser ? "You" : "Plan"} · {new Date(item.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </Text>
@@ -172,14 +258,14 @@ export default function ChatScreen() {
           placeholder={aiConsent ? "Tell Plan anything…" : "Enable AI organisation to start…"}
           placeholderTextColor={colors.muted}
           multiline
-          editable={aiConsent && !saving}
+          editable={aiConsent && !saving && !approving}
           style={{ flex: 1, minHeight: 42, maxHeight: 120, paddingHorizontal: 10, paddingTop: 10, color: colors.text }}
         />
         <Pressable
           onPress={send}
-          disabled={saving || !message.trim() || !aiConsent}
+          disabled={saving || !!approving || !message.trim() || !aiConsent}
           accessibilityLabel="Send message to Plan"
-          style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.accent, opacity: saving || !message.trim() || !aiConsent ? 0.45 : 1 }}
+          style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.accent, opacity: saving || !!approving || !message.trim() || !aiConsent ? 0.45 : 1 }}
         >
           {saving ? <ActivityIndicator color="#FFFFFF" /> : <Ionicons name="arrow-up" size={20} color="#FFFFFF" />}
         </Pressable>
