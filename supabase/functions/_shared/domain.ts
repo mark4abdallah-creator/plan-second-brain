@@ -587,13 +587,13 @@ export function execute(
         };
       }
     }
-    if (a.type === "check" && old?.category === "habit" && old.data.habit) {
+    if (a.type === "check" && old?.category === "habit") {
       const habit = old.data.habit;
       const zone = old.data.zone || draft.prefs.zone || "UTC";
       const day = localDay(now, zone);
       const plain = Temporal.PlainDate.from(day);
       const period = String(plain.yearOfWeek).padStart(4, "0") + "-W" + String(plain.weekOfYear).padStart(2, "0");
-      if (["completion", "sessions"].includes(habit.measurement)) {
+      if (!habit || ["completion", "sessions"].includes(habit.measurement)) {
         const occurrences = [...(old.data.completions || [])];
         const alreadyToday = occurrences.some((value) => localDay(value, zone) === day);
         if (!alreadyToday) occurrences.push(now);
