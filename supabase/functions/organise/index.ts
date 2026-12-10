@@ -122,7 +122,7 @@ serve(async (req) => {
         .from("personal_items")
         .select("id,payload,revision")
         .eq("owner_id", user.id)
-        .in("status", ["active", "done"])
+        .in("status", ["active", "done", "archived"])
         .not("category", "in", "(health,journal,document,finance,contact)")
         .limit(500)
     : { data: [], error: null };
