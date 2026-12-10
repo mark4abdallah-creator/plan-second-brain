@@ -131,6 +131,40 @@ export async function setPlanItemStatus(
   });
   if (saveError) throw saveError;
   if (saved === null || saved === undefined) throw new Error("The item could not be updated.");
+  if (item.category === "shopping" && typeof item.data.calendarItemId === "string") {
+    const { data: calendarRow, error: calendarReadError } = await supabase
+      .from("personal_items")
+      .select("payload,revision")
+      .eq("id", item.data.calendarItemId)
+      .maybeSingle();
+    if (calendarReadError) throw calendarReadError;
+    if (calendarRow) {
+      const calendar = calendarRow as ItemRow;
+      const calendarPayload = calendar.payload;
+      const calendarNow = new Date().toISOString();
+      const calendarHistory = Array.isArray(calendarPayload.data.completionHistory)
+        ? calendarPayload.data.completionHistory.filter((v): v is string => typeof v === "string")
+        : [];
+      const nextCalendar: PlanItem = {
+        ...calendarPayload,
+        status: nextStatus,
+        updated: calendarNow,
+        data: { ...calendarPayload.data },
+      };
+      if (nextStatus === "done") {
+        nextCalendar.data.completedAt = calendarNow;
+        nextCalendar.data.completionHistory = [...calendarHistory, calendarNow].slice(-5000);
+      } else if (nextStatus === "active") {
+        delete nextCalendar.data.completedAt;
+      }
+      const { data: calendarSaved, error: calendarSaveError } = await supabase.rpc("write_item", {
+        p_item: nextCalendar,
+        p_expected: Number(calendar.revision),
+      });
+      if (calendarSaveError) throw calendarSaveError;
+      if (calendarSaved === null || calendarSaved === undefined) throw new Error("The linked calendar deadline could not be updated.");
+    }
+  }
   return updated;
 }
 
