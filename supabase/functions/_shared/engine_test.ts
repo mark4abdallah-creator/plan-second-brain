@@ -63,3 +63,52 @@ Deno.test("habit check-ins do not complete the underlying habit", () => {
   expect(book.items[0].status === "active", "habit should remain active after check-in");
   expect(book.items[0].data.completions?.length === 1, "habit occurrence should be recorded");
 });
+
+
+Deno.test("weekly habit checks count unique local-day sessions without completing the habit", () => {
+  const source = "00000000-0000-4000-8000-000000000021";
+  const itemId = "00000000-0000-4000-8000-000000000022";
+  const book = blank(source);
+  const create: Action = {
+    id: "00000000-0000-4000-8000-000000000023",
+    type: "create", category: "habit", target: null, title: "Gym",
+    data: { habit: { frequency: "weekly", target: 2, measurement: "sessions", unit: "sessions", startDate: "2026-12-07", paused: false, strictLimit: false, startOfWeek: 1 }, zone: "UTC" },
+    confidence: 1, confirm: false, source,
+  };
+  execute(book, [create], "2026-12-07T08:00:00.000Z", () => itemId);
+  const first: Action = {
+    id: "00000000-0000-4000-8000-000000000024",
+    type: "check", category: "habit", target: itemId, title: "Gym", data: {},
+    confidence: 1, confirm: false, source,
+  };
+  execute(book, [first], "2026-12-08T18:00:00.000Z", () => itemId);
+  const duplicate: Action = { ...first, id: "00000000-0000-4000-8000-000000000025" };
+  execute(book, [duplicate], "2026-12-08T19:00:00.000Z", () => itemId);
+  const second: Action = { ...first, id: "00000000-0000-4000-8000-000000000026" };
+  execute(book, [second], "2026-12-10T18:00:00.000Z", () => itemId);
+  expect(book.items[0].status === "active", "habit definition must remain active");
+  expect(book.items[0].data.completions?.length === 2, "one session per local day should be recorded");
+});
+
+Deno.test("measurable daily habit check updates today's total instead of duplicating logs", () => {
+  const source = "00000000-0000-4000-8000-000000000031";
+  const itemId = "00000000-0000-4000-8000-000000000032";
+  const book = blank(source);
+  const create: Action = {
+    id: "00000000-0000-4000-8000-000000000033",
+    type: "create", category: "habit", target: null, title: "Drink water",
+    data: { habit: { frequency: "daily", target: 2, measurement: "litres", unit: "L", startDate: "2026-12-10", paused: false, strictLimit: false, startOfWeek: 1 }, zone: "UTC" },
+    confidence: 1, confirm: false, source,
+  };
+  execute(book, [create], "2026-12-10T08:00:00.000Z", () => itemId);
+  const first: Action = {
+    id: "00000000-0000-4000-8000-000000000034",
+    type: "check", category: "habit", target: itemId, title: "Drink water", data: { quantity: "1.5", unit: "L" },
+    confidence: 1, confirm: false, source,
+  };
+  execute(book, [first], "2026-12-10T12:00:00.000Z", () => itemId);
+  const correction: Action = { ...first, id: "00000000-0000-4000-8000-000000000035", data: { quantity: "2", unit: "L" } };
+  execute(book, [correction], "2026-12-10T18:00:00.000Z", () => itemId);
+  expect(book.items[0].data.habitLogs?.length === 1, "same-day progress should update one log");
+  expect(book.items[0].data.habitLogs?.[0].value === 2, "latest total should replace the earlier total");
+});
