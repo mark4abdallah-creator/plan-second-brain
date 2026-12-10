@@ -1,47 +1,41 @@
 # Roadmap
 
-## 1. Foundation and mobile shell
-- [x] New Expo + TypeScript project and four-area navigation.
-- [x] System/light/dark theme and selectable background colours.
-- [x] Inspect and align with the existing Supabase backend; avoid applying an incompatible schema.
-- [x] Supabase Auth provider, email sign-in and account creation screens.
-- [x] SecureStore-backed authentication sessions.
-- [x] Account-partitioned SQLite chat history.
-- [x] My Life category navigation and initial category list views.
-- [ ] Configure the local publishable key and validate on Android.
-
-## 2. AI brain
-- [x] Connect chat to the deployed authenticated organiser Edge Function.
-- [x] Typed action schemas, server-side validation and user-scoped contextual retrieval in the backend.
-- [x] Backend deduplication, optimistic revisions and idempotent transactional writes.
-- [x] Explicit AI processing consent in the mobile chat.
-- [ ] Proposal review and approval flow.
-- [ ] Clarification turns and follow-up context in the mobile app.
-- [ ] Conversation sync across devices.
-- [ ] End-to-end tests for retries, duplicates, ambiguity and failed persistence.
-
-## 3. Core organisation
-- [x] Read saved items in Today and Calendar.
-- [x] Browse saved items by category.
-- [ ] Create/edit/complete/archive/delete item interactions.
-- [ ] Recurring tasks, reminders and schedules.
-- [ ] Shopping lists and checkable shopping items.
-- [ ] Notes, ideas, projects and explicit links.
-- [ ] Habits, schedules, completions and streaks.
-- [ ] Goals, expenses, travel and recommendations.
-
-## 4. Product experience
-- [x] Initial Today dashboard and Calendar month view.
-- [x] My Life category views.
+## 1. Mobile foundation
+- [x] Expo + TypeScript app and four-area navigation.
+- [x] Supabase Auth and secure session persistence.
 - [x] Theme and background customisation.
-- [ ] Universal search and filters.
-- [ ] Interactive AI action cards, edit and undo.
-- [ ] Export and account deletion UI.
-- [ ] Briefings and planning proposals with user controls.
+- [x] Existing live Supabase schema inspected and retained.
 
-## 5. Android capabilities
-- [ ] Voice capture and transcription.
-- [ ] Image and document understanding.
-- [ ] Notifications and Android calendar integration.
-- [ ] Offline outbox and background sync.
-- [ ] Accessibility, performance and real-device QA.
+## 2. AI organisation
+- [x] AI chat connected to the authenticated organiser.
+- [x] Validated actions, deduplication and transactional writes.
+- [x] Context retrieval for existing saved items and list names.
+- [x] Semantic list defaults for common shopping types.
+- [x] Restore action supported by the backend.
+- [ ] Verify mixed-intent classification, list reuse and duplicate handling end to end.
+- [ ] Improve natural-language updates, clarifications and cross-session context.
+
+## 3. Lists and completion
+- [x] Dynamic My Life category visibility from database records.
+- [x] Named list grouping within category views.
+- [x] Active, completed and archived filters.
+- [x] Persistent completion and restoration through optimistic database writes.
+- [x] Completion timestamps and history.
+- [x] Habit occurrence check-ins without completing the underlying habit.
+- [ ] Rename, move, merge and archive lists.
+- [ ] Item editing and confirmed permanent deletion.
+- [ ] Verify universal completion behaviour on Android.
+
+## 4. Core life management
+- [x] Today and Calendar read saved records.
+- [x] Today task/reminder completion controls.
+- [ ] Accurate due-today, overdue, upcoming and habit schedule sections.
+- [ ] Recurring task occurrence generation and habit scheduling.
+- [ ] Universal search across every status and category.
+- [ ] Category-specific project, travel, finance, goal and home workflows.
+
+## 5. Reliability and Android
+- [ ] Pass latest mobile TypeScript and Deno CI checks.
+- [ ] Automated tests for mixed messages, list reuse, duplicates, completion, restoration and persistence.
+- [ ] Android device QA, including offline and retry behaviour.
+- [ ] Conversation sync, notifications and device calendar integration.
