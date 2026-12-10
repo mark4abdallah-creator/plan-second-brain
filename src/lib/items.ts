@@ -58,7 +58,8 @@ export async function getCategoryCounts(): Promise<Record<string, { active: numb
     const category = String(row.category);
     counts[category] ||= { active: 0, done: 0, archived: 0 };
     if (row.status === "active" || row.status === "done" || row.status === "archived") {
-      counts[category][row.status] += 1;
+      const status = row.status as "active" | "done" | "archived";
+      counts[category][status] += 1;
     }
   }
   return counts;
