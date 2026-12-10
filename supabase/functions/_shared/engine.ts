@@ -127,16 +127,18 @@ export function shoppingDestination(
   });
   const sports =
     football.test(n) ||
-    /\b(tennis|hockey|basketball|running shoes|shin pads)\b/.test(n);
+    /\b(tennis|hockey|basketball|running shoes|shin pads|trainers|sneakers|gym shoes)\b/.test(n);
   const group = sports ? "Sports" : groceryGroup(n);
   const grocery =
     !sports &&
     (group !== "Pantry & other" ||
-      /\b(bread|rice|pasta|beans|flour|sugar|coffee|tea|oats|salt|water|pain|riz|pates|cafe|pan|arroz|harina)\b/.test(
-        n,
-      ));
+      /\b(bread|rice|pasta|beans|flour|sugar|coffee|tea|oats|salt|water|pain|riz|pates|cafe|pan|arroz|harina)\b/.test(n));
+  const electronics = /\b(phone|mobile|charger|cable|headphones?|earbuds|laptop|computer|tablet|keyboard|mouse|screen|electronics?)\b/.test(n);
+  const gifts = /\b(gift|present|birthday present|birthday gift|for my (sister|brother|mother|father|friend|partner|mum|dad))\b/.test(n);
+  const clothing = /\b(shirt|trousers|jeans|jacket|coat|dress|shoes|boots|socks|clothing|clothes)\b/.test(n);
+  const household = /\b(soap|toilet paper|detergent|shampoo|cleaner|cleaning|batteries|light bulb|towel|household)\b/.test(n);
   return {
-    list: rule?.list || (grocery ? "Groceries" : "Shopping"),
+    list: rule?.list || (grocery ? "Groceries" : sports || clothing ? "Clothing and Sports" : electronics ? "Electronics" : gifts ? "Gifts" : household ? "Home & Household" : "Shopping"),
     group: grocery || sports ? group : "General",
   };
 }
@@ -181,7 +183,7 @@ function query(b: Book, text: string, c: Context) {
   const s = fold(text);
   if (!b.prefs.memory)
     return result("Personal memory is switched off in Settings.");
-  let items = b.items.filter((i) => i.status === "active");
+  let items = b.items.filter((i) => i.status !== "deleted");
   const now = Temporal.Instant.from(c.now).toZonedDateTimeISO(b.prefs.zone);
   if (/last month|mois dernier|mes pasado/.test(s)) {
     const month = now
