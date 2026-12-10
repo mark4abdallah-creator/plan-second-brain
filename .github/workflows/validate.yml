@@ -32,4 +32,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Check deployed organiser
-        run: deno check --config supabase/functions/deno.json supabase/functions/organise/index.ts
+        run: deno check --config supabase/functions/deno.json supabase/functions/organise/index.ts supabase/functions/approve-action/index.ts
