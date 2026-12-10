@@ -37,10 +37,17 @@ alter table public.life_items enable row level security;
 alter table public.conversations enable row level security;
 alter table public.messages enable row level security;
 alter table public.memory_links enable row level security;
-create policy "Users manage own life items" on public.life_items for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
-create policy "Users manage own conversations" on public.conversations for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
-create policy "Users manage own messages" on public.messages for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
-create policy "Users manage own memory links" on public.memory_links for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
+create policy "Users manage own life items" on public.life_items for all to authenticated using((select auth.uid())=user_id) with check((select auth.uid())=user_id);
+create policy "Users manage own conversations" on public.conversations for all to authenticated using((select auth.uid())=user_id) with check((select auth.uid())=user_id);
+create policy "Users manage own messages" on public.messages for all to authenticated using((select auth.uid())=user_id) with check((select auth.uid())=user_id);
+create policy "Users manage own memory links" on public.memory_links for all to authenticated using((select auth.uid())=user_id) with check((select auth.uid())=user_id);
 create or replace function public.set_updated_at() returns trigger language plpgsql as $$ begin new.updated_at=now(); return new; end; $$;
 create trigger life_items_updated_at before update on public.life_items for each row execute function public.set_updated_at();
 create trigger conversations_updated_at before update on public.conversations for each row execute function public.set_updated_at();
+
+-- New Supabase projects no longer expose newly created public tables automatically.
+-- Grant API privileges only to authenticated users; RLS above enforces per-user ownership.
+grant select, insert, update, delete on public.life_items to authenticated;
+grant select, insert, update, delete on public.conversations to authenticated;
+grant select, insert, update, delete on public.messages to authenticated;
+grant select, insert, update, delete on public.memory_links to authenticated;
