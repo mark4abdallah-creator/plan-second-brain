@@ -1,19 +1,79 @@
-import React from "react";
-import { Text, View } from "react-native";
+import React, { useCallback, useState } from "react";
+import { ActivityIndicator, Text, View } from "react-native";
+import { useFocusEffect } from "expo-router";
 import { Screen } from "@/src/components/Screen";
 import { SectionTitle } from "@/src/components/SectionTitle";
 import { Surface } from "@/src/components/Surface";
 import { usePlanTheme } from "@/src/theme/ThemeProvider";
+import { listPlanItems, PlanItem } from "@/src/lib/items";
+
+function ItemLine({ item, colors }: { item: PlanItem; colors: ReturnType<typeof usePlanTheme>["colors"] }) {
+  const detail = item.data.starts
+    ? new Date(item.data.starts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+    : item.data.deadline
+      ? "Deadline"
+      : item.category;
+  return (
+    <View style={{ paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+      <Text style={{ color: colors.text, fontWeight: "600", fontSize: 14 }}>{item.title}</Text>
+      <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>{detail}</Text>
+    </View>
+  );
+}
+
 export default function TodayScreen() {
- const { colors } = usePlanTheme();
- const date = new Intl.DateTimeFormat(undefined,{weekday:"long",month:"long",day:"numeric"}).format(new Date());
- return <Screen>
-  <Text style={{ color:colors.muted,fontSize:10,fontWeight:"700",letterSpacing:1.5 }}>{date.toUpperCase()}</Text>
-  <Text style={{ color:colors.text,fontSize:31,lineHeight:37,fontWeight:"700",letterSpacing:-1.1,marginTop:12,maxWidth:300 }}>Make room for what matters.</Text>
-  <Text style={{ color:colors.muted,fontSize:14,lineHeight:21,marginTop:8 }}>Your day, brought together in one calm place.</Text>
-  <SectionTitle title="Your focus" trailing="Today" />
-  <Surface><View style={{ paddingVertical:5 }}><Text style={{ color:colors.text,fontSize:15,fontWeight:"600" }}>A clear start</Text><Text style={{ color:colors.muted,marginTop:6,lineHeight:20 }}>Capture a thought in AI Chat. Plan will organise it into your life.</Text></View></Surface>
-  <SectionTitle title="Coming up" /><Surface><Text style={{ color:colors.muted,lineHeight:21 }}>Your events and reminders will appear here once you add them.</Text></Surface>
-  <SectionTitle title="Habits" /><Surface><Text style={{ color:colors.muted,lineHeight:21 }}>Your daily routines will live here, with progress and streaks.</Text></Surface>
- </Screen>;
+  const { colors } = usePlanTheme();
+  const [items, setItems] = useState<PlanItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const date = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      setLoading(true);
+      listPlanItems()
+        .then((result) => { if (active) { setItems(result); setError(""); } })
+        .catch(() => { if (active) setError("Your saved items could not be loaded."); })
+        .finally(() => { if (active) setLoading(false); });
+      return () => { active = false; };
+    }, []),
+  );
+
+  const tasks = items.filter((item) => ["task", "reminder"].includes(item.category)).slice(0, 5);
+  const events = items.filter((item) => ["event", "date"].includes(item.category)).slice(0, 5);
+  const habits = items.filter((item) => item.category === "habit").slice(0, 5);
+
+  return (
+    <Screen>
+      <Text style={{ color: colors.muted, fontSize: 10, fontWeight: "700", letterSpacing: 1.5 }}>{date.toUpperCase()}</Text>
+      <Text style={{ color: colors.text, fontSize: 31, lineHeight: 37, fontWeight: "700", letterSpacing: -1.1, marginTop: 12, maxWidth: 300 }}>Make room for what matters.</Text>
+      <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 8 }}>Your day, brought together in one calm place.</Text>
+
+      {loading && <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />}
+      {!!error && <Text style={{ color: colors.danger, marginTop: 18 }}>{error}</Text>}
+
+      <SectionTitle title="Your focus" trailing="Tasks & reminders" />
+      <Surface>
+        {tasks.length ? tasks.map((item) => <ItemLine key={item.id} item={item} colors={colors} />) : (
+          <Text style={{ color: colors.muted, lineHeight: 21, paddingVertical: 5 }}>Nothing urgent here. Capture a task in AI Chat whenever it comes to mind.</Text>
+        )}
+      </Surface>
+
+      <SectionTitle title="Coming up" />
+      <Surface>
+        {events.length ? events.map((item) => <ItemLine key={item.id} item={item} colors={colors} />) : (
+          <Text style={{ color: colors.muted, lineHeight: 21 }}>Your events and important dates will appear here.</Text>
+        )}
+      </Surface>
+
+      <SectionTitle title="Habits" />
+      <Surface>
+        {habits.length ? habits.map((item) => <ItemLine key={item.id} item={item} colors={colors} />) : (
+          <Text style={{ color: colors.muted, lineHeight: 21 }}>Your routines and progress will live here.</Text>
+        )}
+      </Surface>
+    </Screen>
+  );
 }
