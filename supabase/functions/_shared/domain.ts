@@ -202,6 +202,7 @@ export const actionSchema = z
       "reschedule",
       "check",
       "link",
+      "restore",
     ]),
     category,
     target: uuid.nullable(),
@@ -566,6 +567,7 @@ export function execute(
       }
     }
     if (a.type === "archive") rec.status = "archived";
+    if (a.type === "restore") { rec.status = "active"; delete rec.data.completedAt; }
     if (
       a.type === "complete" &&
       rec.data.dependencies?.some(
