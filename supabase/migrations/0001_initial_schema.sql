@@ -9,29 +9,35 @@ create table public.life_items (
  title text not null check (char_length(title) between 1 and 500),
  body text, starts_at timestamptz, due_at timestamptz, timezone text,
  recurrence jsonb, metadata jsonb not null default '{}'::jsonb, source_text text,
- source_message_id uuid, parent_id uuid references public.life_items(id) on delete set null,
- created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+ source_message_id uuid, parent_id uuid,
+ created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+ unique(id,user_id),
+ constraint life_items_parent_same_user foreign key(parent_id,user_id) references public.life_items(id,user_id)
 );
 create index life_items_user_kind_status_idx on public.life_items(user_id,kind,status);
 create index life_items_user_due_idx on public.life_items(user_id,due_at) where due_at is not null;
 create index life_items_parent_idx on public.life_items(parent_id) where parent_id is not null;
 create table public.conversations (
  id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
- title text, created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+ title text, created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+ unique(id,user_id)
 );
 create table public.messages (
  id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
- conversation_id uuid not null references public.conversations(id) on delete cascade,
+ conversation_id uuid not null,
  role text not null check(role in ('user','assistant','tool')), content text not null,
- attachments jsonb not null default '[]'::jsonb, created_at timestamptz not null default now()
+ attachments jsonb not null default '[]'::jsonb, created_at timestamptz not null default now(),
+ constraint messages_conversation_same_user foreign key(conversation_id,user_id) references public.conversations(id,user_id) on delete cascade
 );
 create index messages_conversation_created_idx on public.messages(conversation_id,created_at);
 create table public.memory_links (
  id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
- from_item_id uuid not null references public.life_items(id) on delete cascade,
- to_item_id uuid not null references public.life_items(id) on delete cascade,
+ from_item_id uuid not null,
+ to_item_id uuid not null,
  relation text not null, created_at timestamptz not null default now(),
- unique(user_id,from_item_id,to_item_id,relation), check(from_item_id<>to_item_id)
+ unique(user_id,from_item_id,to_item_id,relation), check(from_item_id<>to_item_id),
+ constraint memory_links_from_same_user foreign key(from_item_id,user_id) references public.life_items(id,user_id) on delete cascade,
+ constraint memory_links_to_same_user foreign key(to_item_id,user_id) references public.life_items(id,user_id) on delete cascade
 );
 alter table public.life_items enable row level security;
 alter table public.conversations enable row level security;
