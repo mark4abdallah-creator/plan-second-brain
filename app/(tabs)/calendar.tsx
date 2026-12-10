@@ -41,6 +41,11 @@ export default function CalendarScreen() {
     const date = new Date(event.data.starts);
     return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
   });
+  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
+  const upcomingDeadlines = events
+    .filter((event) => event.data.deadline && event.data.starts && Date.parse(event.data.starts) > monthEnd)
+    .sort((a, b) => Date.parse(a.data.starts!) - Date.parse(b.data.starts!))
+    .slice(0, 8);
 
   return (
     <Screen>
@@ -80,6 +85,20 @@ export default function CalendarScreen() {
         </Surface>
       ) : (
         <Text style={{ color: colors.muted, lineHeight: 21 }}>No events this month. Add an event in AI Chat and it will appear here.</Text>
+      )}
+
+      {upcomingDeadlines.length > 0 && (
+        <>
+          <Text style={{ color: colors.text, fontSize: 18, fontWeight: "700", marginTop: 26, marginBottom: 12 }}>Upcoming deadlines</Text>
+          <Surface>
+            {upcomingDeadlines.map((event) => (
+              <View key={event.id} style={{ paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                <Text style={{ color: colors.text, fontWeight: "600" }}>{event.title}</Text>
+                <Text style={{ color: colors.accent, fontSize: 10, fontWeight: "700", marginTop: 4 }}>{event.data.deadlineType === "shopping" ? "SHOPPING DEADLINE" : "DEADLINE"} · {new Date(event.data.starts as string).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}</Text>
+              </View>
+            ))}
+          </Surface>
+        </>
       )}
     </Screen>
   );
