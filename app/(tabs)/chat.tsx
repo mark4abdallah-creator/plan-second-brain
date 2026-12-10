@@ -15,7 +15,7 @@ import { listLocalMessages, saveLocalMessage, LocalMessage } from "@/src/lib/loc
 import { organiseMessage } from "@/src/lib/planAI";
 import { usePlanTheme } from "@/src/theme/ThemeProvider";
 
-const CONSENT_KEY = "plan.aiConsent.v1";
+const CONSENT_KEY_PREFIX = "plan.aiConsent.v1.";
 
 export default function ChatScreen() {
   const { colors } = usePlanTheme();
@@ -28,13 +28,14 @@ export default function ChatScreen() {
   const [consentReady, setConsentReady] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const ownerId = session?.user.id;
+  const consentKey = ownerId ? CONSENT_KEY_PREFIX + ownerId : null;
 
   useEffect(() => {
     if (!ownerId) return;
     let active = true;
     Promise.all([
       listLocalMessages(ownerId),
-      AsyncStorage.getItem(CONSENT_KEY),
+      consentKey ? AsyncStorage.getItem(consentKey) : Promise.resolve(null),
     ])
       .then(([messages, consent]) => {
         if (!active) return;
@@ -51,10 +52,11 @@ export default function ChatScreen() {
     return () => {
       active = false;
     };
-  }, [ownerId]);
+  }, [ownerId, consentKey]);
 
   const enableAI = async () => {
-    await AsyncStorage.setItem(CONSENT_KEY, "accepted");
+    if (!consentKey) return;
+    await AsyncStorage.setItem(consentKey, "accepted");
     setAiConsent(true);
   };
 
