@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/src/components/Screen";
 import { Surface } from "@/src/components/Surface";
 import { usePlanTheme } from "@/src/theme/ThemeProvider";
-import { ItemStatus, listPlanItems, PlanItem, setPlanItemStatus } from "@/src/lib/items";
+import { ItemStatus, listPlanItems, localDayKey, PlanItem, setPlanItemStatus } from "@/src/lib/items";
 
 const categoryMap: Record<string, string[]> = {
   task: ["task", "reminder"], event: ["event", "date"], idea: ["idea"],
@@ -93,7 +93,7 @@ export default function CategoryScreen() {
             <View key={listName}>
               <Text style={{ color: colors.accent, fontWeight: "700", fontSize: 13, paddingTop: 10, paddingBottom: 4 }}>{listName} · {listItems.length}</Text>
               {listItems.map((item) => {
-                const todayKey = new Date().toISOString().slice(0, 10);
+                const todayKey = localDayKey(new Date(), typeof item.data.zone === "string" ? item.data.zone : undefined);
                 const habitDoneToday = item.category === "habit" && Array.isArray(item.data.completions) && item.data.completions.some((value) => typeof value === "string" && value.slice(0, 10) === todayKey);
                 const checked = item.status === "done" || habitDoneToday;
                 return (
