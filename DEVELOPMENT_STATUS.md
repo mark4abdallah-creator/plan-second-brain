@@ -10,10 +10,10 @@
 - [ ] Install dependencies and run TypeScript / Expo validation.
 - [ ] Configure Supabase project and apply migration.
 - [ ] Add authentication screens and secure session persistence.
-- [ ] Add SQLite capture/outbox and durable local drafts.
+- [x] Add SQLite storage for durable local chat drafts (device-only; no cloud sync).
 
 ## Current limitations
-- Chat messages currently live only in screen state and are labelled local drafts.
+- Chat messages persist in SQLite on the device and are clearly labelled as not synced.
 - No AI result is claimed as persisted; the Edge Function is not connected to the app yet.
 - Calendar is a month view shell; no event persistence.
 - Life categories are navigation shells; no CRUD yet.
