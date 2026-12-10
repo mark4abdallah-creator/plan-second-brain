@@ -1,23 +1,39 @@
 # Development Status
 
-## Milestone 1 — Foundation (in progress)
-- [x] New repository verified; no prior app code imported.
+## Current milestone — Mobile foundation and first AI workflow
+
+- [x] New Plan repository; no Roam or Curio code imported.
 - [x] Expo Router + TypeScript project scaffold.
-- [x] Four primary navigation areas: Today, AI Chat, Calendar, My Life.
-- [x] Semantic light/dark theme with persisted mode selection.
-- [x] Initial Supabase schema with user-scoped RLS policies.
-- [x] Authenticated Edge Function for structured intent analysis (no writes yet).
-- [ ] Install dependencies and run TypeScript / Expo validation.
-- [ ] Configure Supabase project and apply migration.
-- [ ] Add authentication screens and secure session persistence.
-- [x] Add SQLite storage for durable local chat drafts (device-only; no cloud sync).
+- [x] Four primary areas: Today, AI Chat, Calendar and My Life.
+- [x] Supabase project identified and inspected: `brgnyckbdjnhjstijzqw`.
+- [x] Existing backend schema and Edge Functions inspected before integration; no existing data or tables overwritten.
+- [x] Supabase client configured to use encrypted SecureStore for authentication sessions.
+- [x] Email/password sign-in and account creation screens.
+- [x] Authentication-aware routing for the app.
+- [x] AI Chat connected to the existing `organise` Edge Function.
+- [x] Explicit per-account AI processing consent before messages are sent to the organiser.
+- [x] Local chat history partitioned by signed-in account in SQLite.
+- [x] Today and Calendar read saved records from the authenticated Supabase account.
+- [x] My Life category navigation and category list screens.
+- [x] System/light/dark appearance and five selectable background colours.
+- [ ] Configure the local `.env` file with this project's publishable key.
+- [ ] Install dependencies and run TypeScript validation.
+- [ ] Run on an Android device and verify sign-in, chat, saved records and theme persistence.
+- [ ] Add review/approval controls for AI proposals that require confirmation.
+- [ ] Add cloud conversation sync and cross-device chat history.
+
+## Backend alignment
+
+The active Supabase project already contains the Plan data model and backend functions. The mobile app uses the existing `personal_items` table and `organise` Edge Function. The original `0001_initial_schema.sql` in this repository is not applied to that project because the live schema is different and already has its own migrations.
 
 ## Current limitations
-- Chat messages persist in SQLite on the device and are clearly labelled as not synced.
-- No AI result is claimed as persisted; the Edge Function is not connected to the app yet.
-- Calendar is a month view shell; no event persistence.
-- Life categories are navigation shells; no CRUD yet.
-- Voice, image, reminders, notifications, device calendar and offline sync are not implemented.
+
+- Chat transcripts are currently stored on-device in SQLite; the organiser's saved life items are stored in Supabase.
+- AI proposals requiring confirmation are shown in chat, but the mobile approval flow is not implemented yet.
+- Voice capture, image capture, push reminders, device calendar integration, offline outbox/reconciliation and full-text UI search remain to be built.
+- No Android build or device test has been run from this environment.
+- The mobile app cannot connect until a local `.env` file contains the active project's URL and publishable key.
 
 ## Quality gate
-Before marking a feature complete: run typecheck, run on Android emulator/device, verify persistence and failure cases, and document results. No device build has been run from this environment.
+
+Do not mark a feature complete until typecheck, Android runtime, persistence, account isolation, RLS and failure cases have been tested. Never report a save as successful unless the backend confirms it.
