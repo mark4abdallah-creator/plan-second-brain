@@ -58,7 +58,7 @@ serve(async (req) => {
     .from("personal_items")
     .select("id,payload,revision")
     .eq("owner_id", user.id)
-    .eq("status", "active")
+    .in("status", ["active", "done", "archived"])
     .limit(1000);
   if (rows.error) throw rows.error;
 
@@ -111,8 +111,9 @@ serve(async (req) => {
       continue;
     }
     const due = Temporal.PlainDate.from(shopping.data.deadlineDate);
-    const starts = wall(due.toString(), "00:00", "UTC");
-    const ends = wall(due.add({ days: 1 }).toString(), "00:00", "UTC");
+    const zone = typeof shopping.data.zone === "string" ? shopping.data.zone : "UTC";
+    const starts = wall(due.toString(), "00:00", zone);
+    const ends = wall(due.add({ days: 1 }).toString(), "00:00", zone);
     if (calendar) {
       const after = {
         ...calendar,
@@ -129,7 +130,7 @@ serve(async (req) => {
       const after = recordSchema.parse({
         id, category: "event", title: "Purchase deadline: " + shopping.title, status: "active",
         favorite: false,
-        data: { starts, ends, allDay: true, deadline: true, deadlineType: "shopping", linkedItemId: shopping.id, zone: "UTC", calendarKind: "Personal" },
+        data: { starts, ends, allDay: true, deadline: true, deadlineType: "shopping", linkedItemId: shopping.id, zone, calendarKind: "Personal" },
         created: now, updated: now, source: shopping.source,
       });
       book.items.unshift(after);
