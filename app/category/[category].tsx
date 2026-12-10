@@ -19,7 +19,7 @@ const titles: Record<string, string> = {
   habit: "Habits & routines", note: "Notes & knowledge", shopping: "Shopping lists",
   goal: "Goals & ambitions", project: "Work & career", finance: "Finances & expenses",
   travel: "Travel", entertainment: "Books & recommendations", health: "Health & fitness",
-  home: "Home responsibilities", document: "Documents", history: "Completed history",
+  home: "Home responsibilities", document: "Documents", history: "Completed history", "archived-history": "Archived items",
 };
 
 export default function CategoryScreen() {
@@ -31,14 +31,14 @@ export default function CategoryScreen() {
   const [status, setStatus] = useState<ItemStatus>("active");
   const [busy, setBusy] = useState<string | null>(null);
   const key = Array.isArray(routeCategory) ? routeCategory[0] : routeCategory;
-  const categories = key === "history" ? undefined : (categoryMap[key] || [key]);
+  const categories = key === "history" || key === "archived-history" ? undefined : (categoryMap[key] || [key]);
 
   const load = useCallback(() => {
     let active = true;
     setLoading(true);
     const requests = categories
       ? categories.map((category) => listPlanItems(category, [status]))
-      : [listPlanItems(undefined, ["done"])];
+      : [listPlanItems(undefined, [key === "archived-history" ? "archived" : "done"])];
     Promise.all(requests)
       .then((results) => {
         if (active) {
@@ -76,7 +76,7 @@ export default function CategoryScreen() {
     <Screen>
       <Text style={{ color: colors.text, fontSize: 28, fontWeight: "700", letterSpacing: -0.7 }}>{titles[key] || "My Life"}</Text>
       <Text style={{ color: colors.muted, marginTop: 6, marginBottom: 18 }}>Manage active items and keep your history.</Text>
-      {key !== "history" && (
+      {key !== "history" && key !== "archived-history" && (
         <View style={{ flexDirection: "row", gap: 8, marginBottom: 18 }}>
           {(["active", "done", "archived"] as ItemStatus[]).map((value) => (
             <Pressable key={value} onPress={() => setStatus(value)} style={{ flex: 1, paddingVertical: 10, borderRadius: 11, alignItems: "center", backgroundColor: status === value ? colors.accentSoft : colors.surface, borderWidth: 1, borderColor: status === value ? colors.accent : colors.border }}>
