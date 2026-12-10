@@ -57,12 +57,20 @@ export default function CategoryScreen() {
     if (busy) return;
     setBusy(item.id);
     try {
-      await setPlanItemStatus(item.id, next);
-      setItems((current) => current.filter((entry) => entry.id !== item.id || (entry.category === "habit" && next === "done")));
+      const updated = await setPlanItemStatus(item.id, next);
+      setItems((current) => current
+        .map((entry) => entry.id === item.id ? updated : entry)
+        .filter((entry) => next === "done" ? entry.category === "habit" && entry.id === item.id : entry.id !== item.id));
     } catch (e) {
       Alert.alert("Could not update item", e instanceof Error ? e.message : "Try again.");
     } finally { setBusy(null); }
   };
+
+  const groupedItems = items.reduce<Record<string, PlanItem[]>>((groups, item) => {
+    const list = item.data.list || item.category;
+    (groups[list] ||= []).push(item);
+    return groups;
+  }, {});
 
   return (
     <Screen>
@@ -81,17 +89,24 @@ export default function CategoryScreen() {
         <Text style={{ color: colors.danger }}>{error}</Text>
       ) : items.length ? (
         <Surface>
-          {items.map((item) => (
+          {Object.entries(groupedItems).map(([listName, listItems]) => (
+            <View key={listName}>
+              <Text style={{ color: colors.accent, fontWeight: "700", fontSize: 13, paddingTop: 10, paddingBottom: 4 }}>{listName} · {listItems.length}</Text>
+              {listItems.map((item) => {
+                const todayKey = new Date().toISOString().slice(0, 10);
+                const habitDoneToday = item.category === "habit" && Array.isArray(item.data.completions) && item.data.completions.some((value) => typeof value === "string" && value.slice(0, 10) === todayKey);
+                const checked = item.status === "done" || habitDoneToday;
+                return (
             <View key={item.id} style={{ paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                 <Pressable
-                  onPress={() => changeStatus(item, item.status === "active" ? "done" : "active")}
-                  disabled={busy === item.id || (item.category === "habit" && status === "active")}
+                  onPress={() => changeStatus(item, checked && item.category !== "habit" ? "active" : "done")}
+                  disabled={busy === item.id || (item.category === "habit" && habitDoneToday)}
                   accessibilityRole="checkbox"
-                  accessibilityState={{ checked: item.status === "done" }}
-                  style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, borderColor: item.status === "done" ? colors.accent : colors.border, backgroundColor: item.status === "done" ? colors.accent : "transparent", alignItems: "center", justifyContent: "center" }}
+                  accessibilityState={{ checked }}
+                  style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, borderColor: checked ? colors.accent : colors.border, backgroundColor: checked ? colors.accent : "transparent", alignItems: "center", justifyContent: "center" }}
                 >
-                  {busy === item.id ? <ActivityIndicator color={colors.accent} size="small" /> : item.status === "done" ? <Ionicons name="checkmark" size={17} color="#FFFFFF" /> : <Ionicons name="ellipse-outline" size={15} color={colors.muted} />}
+                  {busy === item.id ? <ActivityIndicator color={colors.accent} size="small" /> : checked ? <Ionicons name="checkmark" size={17} color="#FFFFFF" /> : <Ionicons name="ellipse-outline" size={15} color={colors.muted} />}
                 </Pressable>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colors.text, fontWeight: "600", textDecorationLine: item.status === "done" ? "line-through" : "none" }}>{item.title}</Text>
@@ -110,6 +125,9 @@ export default function CategoryScreen() {
               {item.category === "habit" && Array.isArray(item.data.completions) && item.data.completions.length > 0 && (
                 <Text style={{ color: colors.muted, fontSize: 10, marginTop: 5, marginLeft: 38 }}>{item.data.completions.length} completed occurrences</Text>
               )}
+            </View>
+                );
+              })}
             </View>
           ))}
         </Surface>
