@@ -65,3 +65,15 @@ export async function saveLocalMessage(
   );
   return { id: result.lastInsertRowId, content, created_at, role, owner_id: ownerId, metadata: metadata == null ? null : JSON.stringify(metadata) };
 }
+
+export async function updateLocalMessageMetadata(
+  id: number,
+  metadata: unknown,
+): Promise<void> {
+  const connection = await db();
+  await connection.runAsync(
+    "UPDATE local_messages SET metadata = ? WHERE id = ?",
+    JSON.stringify(metadata),
+    id,
+  );
+}
