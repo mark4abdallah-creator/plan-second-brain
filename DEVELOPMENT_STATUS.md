@@ -22,11 +22,12 @@
 
 ### Not yet verified
 - [ ] Run mobile TypeScript validation successfully on the latest commit.
-- [ ] Run Deno validation successfully on the latest Edge Function sources.
+- [x] Run Deno validation successfully on the latest Edge Function sources.
 - [ ] Test the mixed shopping example on Android and verify all items are saved into the intended lists.
 - [ ] Verify list reuse and duplicate prevention across separate chat turns.
 - [ ] Verify completion, restoration, history timestamps and persistence after app restart on Android.
 - [ ] Verify habit check-ins across dates and time zones.
+- [x] Add automated Deno tests for purchase list defaults, shopping completion/restoration and habit occurrence completion.
 - [ ] Verify account isolation and RLS for all item status changes.
 
 ## Existing backend and data safety
