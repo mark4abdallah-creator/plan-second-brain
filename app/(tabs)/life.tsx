@@ -1,52 +1,86 @@
-import React from "react";
-import { Pressable, Text, View } from "react-native";
-import { router } from "expo-router";
+import React, { useCallback, useState } from "react";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/src/components/Screen";
 import { Surface } from "@/src/components/Surface";
 import { useAuth } from "@/src/auth/AuthProvider";
 import { usePlanTheme } from "@/src/theme/ThemeProvider";
 import { BackgroundChoice, backgroundChoices, ThemeMode } from "@/src/theme/palette";
+import { getCategoryCounts } from "@/src/lib/items";
 
 const groups = [
-  ["checkmark-circle-outline", "Tasks & reminders", "task"],
-  ["calendar-outline", "Calendar & appointments", "event"],
-  ["bulb-outline", "Ideas & projects", "idea"],
-  ["repeat-outline", "Habits & routines", "habit"],
-  ["document-text-outline", "Notes & knowledge", "note"],
-  ["basket-outline", "Shopping lists", "shopping"],
-  ["flag-outline", "Goals & ambitions", "goal"],
-  ["briefcase-outline", "Work & career", "project"],
-  ["wallet-outline", "Finances & expenses", "finance"],
-  ["airplane-outline", "Travel & important dates", "travel"],
-  ["book-outline", "Books & recommendations", "entertainment"],
-  ["fitness-outline", "Health & fitness", "health"],
-  ["home-outline", "Home responsibilities", "home"],
-  ["folder-outline", "Documents & passwords", "document"],
+  ["checkmark-circle-outline", "Tasks & reminders", "task", ["task", "reminder"]],
+  ["calendar-outline", "Calendar & appointments", "event", ["event", "date"]],
+  ["bulb-outline", "Ideas & projects", "idea", ["idea", "project"]],
+  ["repeat-outline", "Habits & routines", "habit", ["habit"]],
+  ["document-text-outline", "Notes & knowledge", "note", ["note", "journal", "document"]],
+  ["basket-outline", "Shopping lists", "shopping", ["shopping", "wishlist"]],
+  ["flag-outline", "Goals & ambitions", "goal", ["goal"]],
+  ["briefcase-outline", "Work & career", "project", ["project"]],
+  ["wallet-outline", "Finances & expenses", "finance", ["finance"]],
+  ["airplane-outline", "Travel & important dates", "travel", ["travel"]],
+  ["book-outline", "Books & recommendations", "entertainment", ["entertainment"]],
+  ["fitness-outline", "Health & fitness", "health", ["health"]],
+  ["home-outline", "Home responsibilities", "home", ["home", "inventory"]],
+  ["folder-outline", "Documents", "document", ["document"]],
 ] as const;
 
 export default function LifeScreen() {
   const { colors, mode, setMode, backgroundChoice, setBackgroundChoice } = usePlanTheme();
   const { signOut } = useAuth();
+  const [counts, setCounts] = useState<Record<string, { active: number; done: number; archived: number }>>({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    setLoading(true);
+    getCategoryCounts()
+      .then((value) => { if (active) { setCounts(value); setError(""); } })
+      .catch(() => { if (active) setError("Categories could not be loaded."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []));
+
+  const visible = groups.filter(([, , , keys]) => keys.some((key) => (counts[key]?.active || 0) > 0));
+  const completedCount = Object.values(counts).reduce((sum, value) => sum + value.done, 0);
 
   return (
     <Screen>
       <Text style={{ color: colors.text, fontSize: 30, fontWeight: "700", letterSpacing: -0.8 }}>My Life</Text>
       <Text style={{ color: colors.muted, marginTop: 6, marginBottom: 22 }}>Everything you want to keep organised.</Text>
 
-      <Surface style={{ padding: 0, overflow: "hidden" }}>
-        {groups.map(([icon, label, category], index) => (
-          <Pressable
-            key={label}
-            onPress={() => router.push({ pathname: "/category/[category]", params: { category } })}
-            style={{ flexDirection: "row", alignItems: "center", gap: 13, paddingHorizontal: 16, paddingVertical: 15, borderBottomColor: colors.border, borderBottomWidth: index === groups.length - 1 ? 0 : 0.5 }}
-          >
-            <Ionicons name={icon} size={19} color={colors.accent} />
-            <Text style={{ color: colors.text, flex: 1, fontWeight: "500" }}>{label}</Text>
-            <Ionicons name="chevron-forward" size={17} color={colors.muted} />
-          </Pressable>
-        ))}
-      </Surface>
+      {loading ? <ActivityIndicator color={colors.accent} /> : error ? (
+        <Text style={{ color: colors.danger }}>{error}</Text>
+      ) : visible.length ? (
+        <Surface style={{ padding: 0, overflow: "hidden" }}>
+          {visible.map(([icon, label, category, keys], index) => {
+            const count = keys.reduce((sum, key) => sum + (counts[key]?.active || 0), 0);
+            return (
+              <Pressable key={category} onPress={() => router.push({ pathname: "/category/[category]", params: { category } })}
+                style={{ flexDirection: "row", alignItems: "center", gap: 13, paddingHorizontal: 16, paddingVertical: 15, borderBottomColor: colors.border, borderBottomWidth: index === visible.length - 1 ? 0 : 0.5 }}>
+                <Ionicons name={icon} size={19} color={colors.accent} />
+                <Text style={{ color: colors.text, flex: 1, fontWeight: "500" }}>{label}</Text>
+                <Text style={{ color: colors.muted, fontSize: 12, marginRight: 4 }}>{count}</Text>
+                <Ionicons name="chevron-forward" size={17} color={colors.muted} />
+              </Pressable>
+            );
+          })}
+        </Surface>
+      ) : (
+        <Surface><Text style={{ color: colors.muted, lineHeight: 21 }}>Your saved categories will appear here automatically as you add information in AI Chat.</Text></Surface>
+      )}
+
+      {completedCount > 0 && (
+        <Pressable onPress={() => router.push({ pathname: "/category/[category]", params: { category: "history" } })}
+          style={{ flexDirection: "row", alignItems: "center", paddingVertical: 16, gap: 10 }}>
+          <Ionicons name="time-outline" size={19} color={colors.muted} />
+          <Text style={{ color: colors.text, flex: 1, fontWeight: "600" }}>Completed history</Text>
+          <Text style={{ color: colors.muted, fontSize: 12 }}>{completedCount}</Text>
+          <Ionicons name="chevron-forward" size={17} color={colors.muted} />
+        </Pressable>
+      )}
 
       <Text style={{ color: colors.text, fontSize: 18, fontWeight: "700", marginTop: 28, marginBottom: 12 }}>Appearance</Text>
       <Text style={{ color: colors.muted, fontSize: 12, marginBottom: 10 }}>Theme</Text>
