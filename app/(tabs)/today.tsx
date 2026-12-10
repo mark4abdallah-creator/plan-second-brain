@@ -10,6 +10,7 @@ import { listPlanItems, localDayKey, PlanItem, setPlanItemStatus } from "@/src/l
 import { getHabitSummary, recordHabitProgress } from "@/src/lib/habits";
 
 const dateLabel = (value: string) => new Date(value).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const eventLabel = (item: PlanItem) => item.data.allDay ? new Date(item.data.starts!).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) + " · All day" : dateLabel(item.data.starts!);
 const dueDate = (item: PlanItem) => item.data.deadlineDate || (item.data.deadline && item.data.starts ? localDayKey(new Date(item.data.starts), typeof item.data.zone === "string" ? item.data.zone : undefined) : undefined);
 
 function Row({ title, detail, colors, onPress, trailing }: { title: string; detail?: string; colors: ReturnType<typeof usePlanTheme>["colors"]; onPress?: () => void; trailing?: React.ReactNode }) {
@@ -126,7 +127,7 @@ export default function TodayScreen() {
 
           {upcomingEvents.length > 0 && <>
             <SectionTitle title="Upcoming events" trailing="Next 7 days" />
-            <Surface>{upcomingEvents.map((item) => <Row key={item.id} title={item.title} detail={dateLabel(item.data.starts!)} colors={colors} />)}</Surface>
+            <Surface>{upcomingEvents.map((item) => <Row key={item.id} title={item.title} detail={eventLabel(item)} colors={colors} onPress={() => router.push({ pathname: "/category/[category]", params: { category: "event" } })} />)}</Surface>
           </>}
 
           {shoppingGroups.length > 0 && <>
@@ -155,7 +156,7 @@ export default function TodayScreen() {
               })}
               {weeklyHabits.map((item) => {
                 const summary = getHabitSummary(item);
-                return <Row key={item.id} title={item.title} detail={summary ? summary.current + " of " + summary.target + " this week" : "Weekly"} colors={colors} trailing={<Pressable onPress={() => logHabit(item)} disabled={busy === item.id || (!!item.data.habit?.strictLimit && !!summary?.complete)} hitSlop={8}><Ionicons name="add-circle-outline" size={22} color={colors.accent} /></Pressable>} />;
+                return <Row key={item.id} title={item.title} detail={summary ? summary.current + " of " + summary.target + " this week" : "Weekly"} colors={colors} trailing={<Pressable onPress={() => item.data.habit && !["completion", "sessions"].includes(item.data.habit.measurement) ? router.push("/habits") : logHabit(item)} disabled={busy === item.id || (!!item.data.habit?.strictLimit && !!summary?.complete)} hitSlop={8}><Ionicons name={item.data.habit && !["completion", "sessions"].includes(item.data.habit.measurement) ? "create-outline" : "add-circle-outline"} size={22} color={colors.accent} /></Pressable>} />;
               })}
               <Pressable onPress={() => router.push("/habits")} style={{ paddingTop: 13, alignItems: "center" }}><Text style={{ color: colors.accent, fontSize: 12, fontWeight: "700" }}>Open habit tracker</Text></Pressable>
             </Surface>
