@@ -60,6 +60,21 @@ export function serve(handler: (req: Request) => Promise<Response>) {
     try {
       return await handler(req);
     } catch (e) {
+      if (!(e instanceof Response)) {
+        const diagnostic = e instanceof Error
+          ? {
+              name: e.name,
+              stack: e.stack?.split("\n").slice(0, 5),
+              zodIssues: e.name === "ZodError"
+                ? (e as Error & { issues?: Array<{ path?: (string | number)[]; code?: string }> }).issues?.map((issue) => ({
+                    path: issue.path,
+                    code: issue.code,
+                  }))
+                : undefined,
+            }
+          : { kind: typeof e };
+        console.error("Plan request failed", diagnostic);
+      }
       return e instanceof Response
         ? e
         : json(
