@@ -1,8 +1,8 @@
 # Plan
 
-**The user's personal second brain.**
+**Your personal second brain.**
 
-Plan turns natural language into a structured, connected personal system. The user thinks; Plan remembers, understands and organises.
+Plan turns natural language into a structured, connected personal system. You think; Plan remembers, understands and organises.
 
 ## Product principles
 
@@ -18,14 +18,28 @@ Plan turns natural language into a structured, connected personal system. The us
 - Expo + React Native + TypeScript + Expo Router
 - Supabase Auth, PostgreSQL, Row Level Security and Edge Functions
 - OpenAI API called only from secure server-side functions
-- SQLite for local/offline capture; SecureStore for sensitive tokens
+- SQLite for local chat history and offline capture; SecureStore for authentication tokens
+
+## Supabase backend
+
+The mobile app currently targets the existing Plan backend project:
+
+- Project reference: `brgnyckbdjnhjstijzqw`
+- Existing data model: `personal_items`, `workspace_records`, `ai_actions` and supporting tables
+- AI organiser: existing `organise` Edge Function
+
+Do not apply the repository's original starter migration to this project. The live backend has its own migration history and schema.
 
 ## Getting started
 
-Run `npm install` then `npx expo start`.
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env`.
+3. In the Supabase dashboard for project `brgnyckbdjnhjstijzqw`, open Project Settings → API Keys and copy the **publishable** key (starts with `sb_publishable_`) into `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in your local `.env`.
+4. Keep `EXPO_PUBLIC_SUPABASE_URL` set to the URL in `.env.example`.
+5. Start Expo with `npx expo start`.
 
-Copy `.env.example` to `.env` and configure the public Supabase URL and anon key before enabling account-backed features. Never put an OpenAI API key in the mobile app.
+Never commit `.env`, a service-role/secret key, database password or OpenAI API key. The OpenAI key belongs only in Supabase Edge Function secrets.
 
 ## Project status
 
-The initial foundation is being built. See `DEVELOPMENT_STATUS.md`, `ROADMAP.md`, and the architecture documents for implementation details.
+The mobile foundation and first AI workflow are in progress. See `DEVELOPMENT_STATUS.md`, `ROADMAP.md` and the architecture documents for implementation details.
