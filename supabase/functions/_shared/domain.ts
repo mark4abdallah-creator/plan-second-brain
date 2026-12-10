@@ -137,7 +137,7 @@ export const dataSchema = z
       strictLimit: z.boolean().default(false),
       startOfWeek: z.number().int().min(1).max(7).default(1),
     }).strict().optional(),
-    habitLogs: z.array(z.object({ at: date, period: z.string().regex(/^\d{4}-W\d{2}$/), value: z.number().finite().nonnegative(), unit: z.string().max(24).optional() }).strict()).max(5000).optional(),
+    habitLogs: z.array(z.object({ at: date, period: z.string().regex(/^(?:\d{4}-W\d{2}|\d{4}-\d{2}-\d{2})$/), value: z.number().finite().nonnegative(), unit: z.string().max(24).optional() }).strict()).max(5000).optional(),
     reminderDays: z.array(z.number().int().min(0).max(30)).max(5).optional(),
     money: z
       .object({
