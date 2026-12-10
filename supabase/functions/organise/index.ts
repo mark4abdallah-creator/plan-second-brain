@@ -632,8 +632,96 @@ serve(async (req) => {
   if (!proposals)
     try {
       changes = execute(book, actions, now, () => crypto.randomUUID());
+      // Shopping deadlines are represented by linked all-day calendar records.
+      for (const change of [...changes.changes]) {
+        const shopping = book.items.find((item) => item.id === change.id);
+        if (!shopping || shopping.category !== "shopping") continue;
+        const existingCalendar = book.items.find((item) =>
+          item.category === "event" &&
+          (item.id === shopping.data.calendarItemId || item.data.linkedItemId === shopping.id)
+        );
+        const beforeCalendar = existingCalendar ? structuredClone(existingCalendar) : null;
+        if (shopping.status !== "active") {
+          if (existingCalendar && existingCalendar.status !== "done") {
+            const updatedCalendar = {
+              ...existingCalendar,
+              status: "done" as const,
+              updated: now,
+              data: {
+                ...existingCalendar.data,
+                completedAt: now,
+                completionHistory: [...(existingCalendar.data.completionHistory || []), now].slice(-5000),
+              },
+            };
+            Object.assign(existingCalendar, updatedCalendar);
+            changes.changes.push({ id: existingCalendar.id, before: beforeCalendar, after: updatedCalendar });
+          }
+          continue;
+        }
+        if (typeof shopping.data.deadlineDate !== "string") {
+          if (existingCalendar && existingCalendar.status === "active") {
+            const archived = { ...existingCalendar, status: "archived" as const, updated: now };
+            Object.assign(existingCalendar, archived);
+            changes.changes.push({ id: existingCalendar.id, before: beforeCalendar, after: archived });
+          }
+          continue;
+        }
+        const due = Temporal.PlainDate.from(shopping.data.deadlineDate);
+        const starts = wall(due.toString(), "00:00", v.zone);
+        const ends = wall(due.add({ days: 1 }).toString(), "00:00", v.zone);
+        if (existingCalendar) {
+          const updatedCalendar = {
+            ...existingCalendar,
+            title: "Purchase deadline: " + shopping.title,
+            status: "active" as const,
+            updated: now,
+            data: {
+              ...existingCalendar.data,
+              starts,
+              ends,
+              allDay: true,
+              deadline: true,
+              deadlineType: "shopping",
+              linkedItemId: shopping.id,
+              zone: v.zone,
+              completedAt: undefined,
+            },
+          };
+          Object.assign(existingCalendar, updatedCalendar);
+          shopping.data.calendarItemId = existingCalendar.id;
+          changes.changes.push({ id: existingCalendar.id, before: beforeCalendar, after: updatedCalendar });
+        } else {
+          const calendarId = crypto.randomUUID();
+          const calendarItem = recordSchema.parse({
+            id: calendarId,
+            category: "event",
+            title: "Purchase deadline: " + shopping.title,
+            status: "active",
+            favorite: false,
+            data: {
+              starts,
+              ends,
+              allDay: true,
+              deadline: true,
+              deadlineType: "shopping",
+              linkedItemId: shopping.id,
+              zone: v.zone,
+              calendarKind: "Personal",
+            },
+            created: now,
+            updated: now,
+            source: shopping.source,
+          });
+          book.items.unshift(calendarItem);
+          changes.changes.push({ id: calendarId, before: null, after: calendarItem });
+          shopping.data.calendarItemId = calendarId;
+        }
+        shopping.updated = now;
+        change.after = shopping;
+      }
     } catch {
       review = true;
+      changes = { refs: [], changes: [] };
     }
   const reply = {
     mode: shortcut ? "shortcut" : "provider",
