@@ -48,11 +48,12 @@ export default function TodayScreen() {
   }, []));
 
   const active = useMemo(() => items.filter((item) => item.status === "active"), [items]);
-  const tasks = active.filter((item) => ["task", "reminder"].includes(item.category) && (item.data.starts || item.data.deadlineDate) && (item.data.deadlineDate ? item.data.deadlineDate <= todayKey : new Date(item.data.starts!).getTime() <= new Date().setHours(23, 59, 59, 999)));
+  const dailyTasks = items.filter((item) => ["task", "reminder"].includes(item.category) && (item.data.starts || item.data.deadlineDate) && (item.data.deadlineDate ? item.data.deadlineDate <= todayKey : new Date(item.data.starts!).getTime() <= new Date().setHours(23, 59, 59, 999)));
+  const tasks = dailyTasks.filter((item) => item.status === "active");
   const dailyHabits = active.filter((item) => item.category === "habit" && item.data.habit?.frequency === "daily");
   const weeklyHabits = active.filter((item) => item.category === "habit" && item.data.habit?.frequency !== "daily" && !!item.data.habit);
-  const dailyDone = dailyHabits.filter((item) => getHabitSummary(item)?.complete).length + tasks.filter((item) => item.status === "done").length;
-  const dailyTotal = dailyHabits.length + tasks.length;
+  const dailyDone = dailyHabits.filter((item) => getHabitSummary(item)?.complete).length + dailyTasks.filter((item) => item.status === "done").length;
+  const dailyTotal = dailyHabits.length + dailyTasks.length;
   const upcomingEvents = active.filter((item) => item.category === "event" && item.data.starts && !item.data.deadline && Date.parse(item.data.starts) >= new Date().setHours(0, 0, 0, 0) && Date.parse(item.data.starts) <= Date.now() + 7 * 86400000).sort((a, b) => Date.parse(a.data.starts!) - Date.parse(b.data.starts!)).slice(0, 5);
   const shopping = items.filter((item) => item.category === "shopping");
   const shoppingGroups = Object.values(shopping.reduce<Record<string, { name: string; active: number; done: number }>>((acc, item) => {
