@@ -111,7 +111,7 @@ export default function TodayScreen() {
             <SectionTitle title="Today's progress" trailing={dailyDone + " of " + dailyTotal + " completed"} />
             <Surface>
               <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.surfaceAlt, overflow: "hidden" }}>
-                <View style={{ width: Math.round(dailyDone / dailyTotal * 100) + "%", height: 8, backgroundColor: colors.accent }} />
+                <View style={{ width: (Math.round(dailyDone / dailyTotal * 100) + "%") as `${number}%`, height: 8, backgroundColor: colors.accent }} />
               </View>
               <Text style={{ color: colors.muted, fontSize: 11, marginTop: 9 }}>Counts only today's due tasks and daily habit targets.</Text>
             </Surface>
