@@ -28,6 +28,11 @@ export type PlanItem = {
 
 type ItemRow = { payload: PlanItem; revision: number };
 
+export function localDayKey(date: Date, zone?: string): string {
+  const timeZone = zone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+
 export async function listPlanItems(
   category?: string,
   statuses: ItemStatus[] = ["active"],
@@ -94,7 +99,7 @@ export async function setPlanItemStatus(
       const occurrences = Array.isArray(item.data.completions)
         ? item.data.completions.filter((v): v is string => typeof v === "string")
         : [];
-      const day = now.slice(0, 10);
+      const day = localDayKey(new Date(now), typeof item.data.zone === "string" ? item.data.zone : undefined);
       if (!occurrences.some((value) => value.slice(0, 10) === day)) {
         updated.data.completions = [...occurrences, now].slice(-5000);
         updated.data.completedAt = now;
@@ -103,6 +108,10 @@ export async function setPlanItemStatus(
     } else {
       updated.data.completedAt = now;
       updated.data.completionHistory = [...history, now].slice(-5000);
+      if (item.category === "shopping") {
+        const logs = Array.isArray(item.data.logs) ? item.data.logs.filter((v): v is string => typeof v === "string") : [];
+        updated.data.logs = [...logs, now].slice(-5000);
+      }
     }
   } else if (nextStatus === "active" && item.category !== "habit") {
     delete updated.data.completedAt;
