@@ -34,7 +34,20 @@
 - [ ] Universal search across every status and category.
 - [ ] Category-specific project, travel, finance, goal and home workflows.
 
-## 5. Reliability and Android
+## 5. Deadlines, Today and habits
+- [x] Extend JSONB records for shopping deadlines, linked calendar records, priorities and budget metadata.
+- [x] AI organiser captures shopping deadline dates and structured habit definitions.
+- [x] Create and reconcile all-day Calendar records linked to shopping items.
+- [x] Show deadlines, upcoming events, shopping list progress and habit progress on Today.
+- [x] Dedicated daily/weekly habit screen with measurable daily progress and flexible weekly sessions.
+- [x] AI habit check actions update existing habit occurrences without completing the definition.
+- [ ] Add notification scheduling, advance reminders and preferences.
+- [ ] Add streaks, monthly habit history, custom schedules and configurable week start.
+- [ ] Add shopping budget editing and currency-aware totals.
+- [ ] Add recurring task generation, weekly overview and verified AI briefing.
+- [ ] Android end-to-end testing for deadlines, habits, completion and persistence.
+
+## 6. Reliability and Android
 - [ ] Pass latest mobile TypeScript and Deno CI checks.
 - [x] Deno unit tests for shopping destinations, completion history, restoration and habit check-ins.
 - [ ] End-to-end tests for mixed messages, list reuse, duplicates and persistence.
