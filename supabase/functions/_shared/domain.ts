@@ -589,7 +589,7 @@ export function execute(
     }
     if (a.type === "check" && old?.category === "habit") {
       const habit = old.data.habit;
-      const zone = old.data.zone || draft.prefs.zone || "UTC";
+      const zone = old.data.zone || a.data.zone || draft.prefs.zone || "UTC";
       const day = localDay(now, zone);
       const plain = Temporal.PlainDate.from(day);
       const period = String(plain.yearOfWeek).padStart(4, "0") + "-W" + String(plain.weekOfYear).padStart(2, "0");
