@@ -70,7 +70,7 @@ export default function TodayScreen() {
     if (!day) return "Deadline";
     if (day < todayKey) return "Overdue · " + day;
     const days = Math.round((Date.parse(day + "T00:00:00Z") - Date.parse(todayKey + "T00:00:00Z")) / 86400000);
-    return days === 0 ? "Due today" : days <= 3 ? "Due in " + days + " days" : "Due " + day;
+    return days === 0 ? "Due today" : days <= 7 ? "Due in " + days + " days" : "Due " + day;
   };
 
   const completeTask = async (item: PlanItem) => {
@@ -151,7 +151,7 @@ export default function TodayScreen() {
             <Surface>
               {dailyHabits.map((item) => {
                 const summary = getHabitSummary(item);
-                return <Row key={item.id} title={item.title} detail={summary ? summary.current + " / " + summary.target + " " + (item.data.habit?.unit || "") + " today" : "Daily"} colors={colors} trailing={<Pressable onPress={() => logHabit(item)} disabled={busy === item.id || !!summary?.complete} hitSlop={8}><Ionicons name={summary?.complete ? "checkmark-circle" : "add-circle-outline"} size={22} color={colors.accent} /></Pressable>} />;
+                return <Row key={item.id} title={item.title} detail={summary ? summary.current + " / " + summary.target + " " + (item.data.habit?.unit || "") + " today" : "Daily"} colors={colors} trailing={<Pressable onPress={() => item.data.habit && !["completion", "sessions"].includes(item.data.habit.measurement) ? router.push("/habits") : logHabit(item)} disabled={busy === item.id || !!summary?.complete} hitSlop={8}><Ionicons name={summary?.complete ? "checkmark-circle" : item.data.habit && !["completion", "sessions"].includes(item.data.habit.measurement) ? "create-outline" : "add-circle-outline"} size={22} color={colors.accent} /></Pressable>} />;
               })}
               {weeklyHabits.map((item) => {
                 const summary = getHabitSummary(item);
