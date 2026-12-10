@@ -48,7 +48,8 @@
 - [ ] Android end-to-end testing for deadlines, habits, completion and persistence.
 
 ## 6. Reliability and Android
-- [ ] Pass latest mobile TypeScript and Deno CI checks.
+- [x] Deploy updated `organise` v17 and `approve-action` v4 Edge Functions; both confirmed ACTIVE.
+- [x] Pass latest mobile TypeScript and Deno CI checks (commit `8dc68905`, GitHub Actions run `48600993642`).
 - [x] Deno unit tests for shopping destinations, completion history, restoration and habit check-ins.
 - [ ] End-to-end tests for mixed messages, list reuse, duplicates and persistence.
 - [ ] Android device QA, including offline and retry behaviour.
