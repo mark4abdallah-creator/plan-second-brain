@@ -1,40 +1,51 @@
 # Development Status
 
-## Current milestone — Mobile foundation and first AI workflow
+## Current milestone — AI organisation and manageable saved items
 
-- [x] New Plan repository; no Roam or Curio code imported.
-- [x] Expo Router + TypeScript project scaffold.
-- [x] Four primary areas: Today, AI Chat, Calendar and My Life.
-- [x] Supabase project identified and inspected: `brgnyckbdjnhjstijzqw`.
-- [x] Existing backend schema and Edge Functions inspected before integration; no existing data or tables overwritten.
-- [x] Supabase client configured to use encrypted SecureStore for authentication sessions.
-- [x] Email/password sign-in and account creation screens.
-- [x] Authentication-aware routing for the app.
-- [x] AI Chat connected to the existing `organise` Edge Function.
-- [x] Explicit per-account AI processing consent before messages are sent to the organiser.
-- [x] Local chat history partitioned by signed-in account in SQLite.
-- [x] Today and Calendar read saved records from the authenticated Supabase account.
-- [x] My Life category navigation and category list screens.
-- [x] System/light/dark appearance and five selectable background colours.
-- [ ] Configure the local `.env` file with this project's publishable key.
-- [ ] Install dependencies and run TypeScript validation.
-- [ ] Run on an Android device and verify sign-in, chat, saved records and theme persistence.
-- [x] Add authenticated proposal approval endpoint and mobile review/approval cards.
-- [ ] Verify proposal approvals end-to-end with a signed-in Android session.
-- [ ] Add cloud conversation sync and cross-device chat history.
+### Implemented
+- [x] Expo Router + TypeScript mobile application with Today, AI Chat, Calendar and My Life.
+- [x] Supabase authentication and account-scoped data access.
+- [x] AI chat connected to the authenticated `organise` Edge Function.
+- [x] AI processing consent and on-device chat history.
+- [x] Existing `personal_items` JSONB model retained; no replacement schema or destructive migration.
+- [x] AI organiser receives existing active/completed list context and is instructed to reuse meaningful lists.
+- [x] Shopping defaults distinguish Groceries, Clothing and Sports, Electronics, Gifts and Home & Household.
+- [x] My Life category visibility is calculated from live item counts instead of showing every empty category.
+- [x] Category screens support Active, Completed and Archived views.
+- [x] Category screens group records by their saved list name.
+- [x] Item completion and restoration use the existing optimistic `write_item` database function.
+- [x] Completion timestamps and completion history are stored in the item payload.
+- [x] Habit check-ins are stored as dated occurrences while the habit itself remains active.
+- [x] Today shows dated tasks/reminders due by the current day and events dated today, with task completion controls.
+- [x] Background and theme customisation retained.
+- [x] Organise and approve-action Edge Functions deployed with the updated item schema and restore action.
 
-## Backend alignment
+### Not yet verified
+- [ ] Run mobile TypeScript validation successfully on the latest commit.
+- [ ] Run Deno validation successfully on the latest Edge Function sources.
+- [ ] Test the mixed shopping example on Android and verify all items are saved into the intended lists.
+- [ ] Verify list reuse and duplicate prevention across separate chat turns.
+- [ ] Verify completion, restoration, history timestamps and persistence after app restart on Android.
+- [ ] Verify habit check-ins across dates and time zones.
+- [ ] Verify account isolation and RLS for all item status changes.
 
-The active Supabase project already contains the Plan data model and backend functions. The mobile app uses the existing `personal_items` table and `organise` Edge Function. The original `0001_initial_schema.sql` in this repository is not applied to that project because the live schema is different and already has its own migrations.
+## Existing backend and data safety
 
-## Current limitations
+The mobile app targets the existing Supabase project `brgnyckbdjnhjstijzqw`. Its live schema already contains `personal_items`, `ai_actions`, workspace records and transactional write functions. Existing records are preserved. No new list table or destructive migration has been introduced; named lists and subgroups use the existing `data.list` and `data.group` fields.
 
-- Chat transcripts are currently stored on-device in SQLite; the organiser's saved life items are stored in Supabase.
-- AI proposals requiring confirmation are shown in chat, but the mobile approval flow is not implemented yet.
-- Voice capture, image capture, push reminders, device calendar integration, offline outbox/reconciliation and full-text UI search remain to be built.
-- No Android build or device test has been run from this environment.
-- The mobile app cannot connect until a local `.env` file contains the active project's URL and publishable key.
+The original starter schema is archived and must not be applied to the live project.
+
+## Remaining work
+
+- Add list rename, move, merge and archive management.
+- Add item editing and confirmed permanent deletion.
+- Add universal search across active, completed and archived records.
+- Improve Today with separate overdue, due-today, upcoming and scheduled-habit sections.
+- Implement recurring task occurrence generation and scheduled habit rules.
+- Add richer travel/project/goal relationships and category-specific workflows.
+- Add full end-to-end automated tests and Android device QA.
+- Add cloud conversation sync and offline reconciliation.
 
 ## Quality gate
 
-Do not mark a feature complete until typecheck, Android runtime, persistence, account isolation, RLS and failure cases have been tested. Never report a save as successful unless the backend confirms it.
+A deployed function or committed screen is not proof of end-to-end correctness. Do not mark the remaining test scenarios complete until CI and Android persistence, ownership, failure and retry cases pass.
