@@ -1,5 +1,17 @@
 # Development Status
 
+## Expo SDK 58 migration — in progress
+- [x] Updated the mobile dependency manifest from Expo SDK 54 / React Native 0.81.5 / React 19.1.0 to Expo SDK 58 / React Native 0.88.0 / React 19.3.0.
+- [x] Aligned the Expo-managed packages used by the app with the SDK 58 reference versions.
+- [ ] Install the updated dependencies in the development environment and regenerate the package-manager lockfile, if one is used locally.
+- [ ] Run `npx expo install --fix`, `npx expo-doctor`, and `npx tsc --noEmit`; resolve all compatibility findings.
+- [ ] Verify the app bundles and opens on Android Expo Go SDK 58; verify auth, SQLite chat history, navigation and theme persistence.
+- [ ] Confirm the remote-update download failure no longer occurs. SDK alignment alone is not proof that network/tunnel delivery is fixed.
+
+The upgrade preserves the existing application source, Supabase project, backend functions, database schema and user data. No Supabase migrations or Edge Function deployments are part of this SDK upgrade. A development build may be preferable for continued development, but the current validation target is the user's installed Expo Go SDK 58.
+
+# Development Status
+
 ## Current milestone — Deadlines, Today overview and structured habits
 
 ### Implemented, CI-validated and deployed; Android verification pending
